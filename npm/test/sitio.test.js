@@ -19,7 +19,7 @@ test("los comandos de la landing coinciden con lo implementado", { skip: !hay &&
   const copiables = [...html.matchAll(/data-copiar="([^"]*)"/g)].map((m) => decodificar(m[1]));
   assert.ok(copiables.length >= 10, "debe haber bloques copiables");
   const ayuda = correr(["--ayuda"]).stdout;
-  const comandosValidos = new Set(["instalar", "actualizar", "revertir", "desinstalar", "estado", "doctor", "servir", "obtener", "buscar", "listar", "reforma", "subsidio"]);
+  const comandosValidos = new Set(["instalar", "actualizar", "revertir", "desinstalar", "estado", "doctor", "servir", "obtener", "buscar", "listar", "reforma", "subsidio", "indicador"]);
   const nombresAyuda = [...ayuda.matchAll(/^ {2}(\w+)/gm)].map((m) => m[1]);
   for (const c of comandosValidos) assert.ok(nombresAyuda.includes(c), `la ayuda no documenta ${c}`);
 

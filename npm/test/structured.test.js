@@ -58,7 +58,7 @@ test("obtener_tarifa: structuredContent.texto trae la tabla; la lista y la tarif
   const r = await llamar("obtener_tarifa", { tarifa: "B-V" });
   const t = igual(r, "B-V");
   assert.equal(r.structuredContent.encontrado, true);
-  assert.match(t, /Tarifa mensual 2026/);
+  assert.match(t, /Tarifa mensual 202\d/);
   assert.match(r.structuredContent.texto, /\d/);
   assert.ok(r.structuredContent.texto.split("\n").length > 10, "la tabla debe traer sus renglones");
 

@@ -1,0 +1,13 @@
+{
+  "sigla": "RMF",
+  "nombre_oficial": "Resolución Miscelánea Fiscal para 2027",
+  "fuente_url": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/rmf/RMF_2027-DOF-29122026.pdf",
+  "publicacion_dof": "2026-12-29",
+  "fecha_descarga": "2026-12-31",
+  "archivo": "RMF.pdf",
+  "sha256_pdf": "bbd19e06fd67b1389356e75b076b95944a71db9963cf42df1d4f94f83825d13e",
+  "paginas": 682,
+  "reglas_extraidas": 1216,
+  "ultima_regla": "12.3.18",
+  "primera_regla": "1.1"
+}

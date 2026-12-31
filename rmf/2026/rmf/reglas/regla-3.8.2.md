@@ -15,6 +15,7 @@ fundamento: "LISR 14, 74, RFA 1.3., Decreto DOF 27/01/2016"
 referencias_leyes: {"LISR": ["14", "74"], "RFA": ["1.3."]}
 referencias_reglas: []
 referencias_parcial: true
+formulas_latex: ["regla-3.8.2-i", "regla-3.8.2-ii", "regla-3.8.2-iii", "regla-3.8.2-iv"]
 ---
 
 # Regla 3.8.2. Determinación del ISR de las sociedades o asociaciones de productores constituidas exclusivamente por personas físicas del régimen de actividades agrícolas, ganaderas, silvícolas o pesqueras
@@ -22,6 +23,14 @@ referencias_parcial: true
 Para los efectos del artículo 74, décimo tercer párrafo de la Ley del ISR, tratándose de sociedades o asociaciones de productores que se dediquen exclusivamente a las actividades agrícolas, ganaderas, silvícolas o pesqueras, constituidas exclusivamente por socios o asociados personas físicas, cuyos ingresos excedan del valor anual de 4230 UMA, para determinar la reducción del ISR y determinar el ISR por los ingresos que excedan del valor anual de 4230 UMA, aplicarán el procedimiento siguiente:
 
 I. Determinación de la utilidad fiscal total.
+
+$$UFT = UFIPA + UFINPA$$
+
+$$UFIPA = \left[(IPA - IEPA) - \left[DAIPA \cdot \left(1 - \frac{IEPA}{IT}\right)\right] - (PTU' + PF')\right]$$
+
+$$UFINPA = \left[INPA - \left[DAINPA \cdot \left(1 - \frac{IEPA}{IT}\right)\right] - (PTU'' + PF'')\right]$$
+
+$$IT = IPA + INPA$$
 
 Donde:
 
@@ -51,6 +60,8 @@ PF’’: Pérdidas fiscales, correspondientes a ingresos no propios de activida
 
 II. Determinación del ISR reducido.
 
+$$IR = \left\{\left[UFIPA \cdot \left(\frac{IAR - IEPA}{IPA - IEPA}\right)\right] \cdot TIPM\right\} \cdot (1 - FRIPM)$$
+
 Donde:
 
 IR: ISR reducido
@@ -63,11 +74,15 @@ FRIPM: Factor de reducción del ISR aplicable a personas morales a que se refier
 
 III. Determinación del ISR no reducido.
 
+$$INR = \left[UFT - \left[UFIPA \cdot \left(\frac{IAR - IEPA}{IPA - IEPA}\right)\right]\right] \cdot TIPM$$
+
 Donde:
 
 INR: ISR no reducido
 
 IV. Determinación del ISR a cargo.
+
+$$ICE = IR + INR$$
 
 Donde:
 

@@ -17,7 +17,7 @@ rmf/<año>/anexo-8/_indice.md            lista de tarifas con lo que cita el ane
 rmf/<año>/anexo-8/_meta.json            fuente, DOF, fecha de firma, sha256, tamaño, conteo por apartado
 ```
 
-El año es el de vigencia. El Anexo 8 de 2027 se publicará aparte y va en `rmf/2027/anexo-8/` sin tocar lo de 2026.
+El año es el de vigencia. El de 2027 (DOF 2026-12-29, firmado 2026-12-17, 19 páginas) está en `rmf/2027/anexo-8/`: 31 tarifas con los mismos controles, idénticas a las de 2026 salvo los años de sus títulos. Cada edición (URL, fechas, catálogo) es una entrada de `EDICIONES` en `leyes_mx/anexos.py`; `scripts/extraer_anexo8.py --anio 2027` la extrae.
 
 Nombres estables (apartado del anexo, tarifa):
 
@@ -49,7 +49,7 @@ Tolerancia de la cuota fija (por evidencia, ver `leyes_mx/anexos.py`): las tarif
 
 ## Referencias desde la LISR
 
-`fuentes.json` (LISR, `advertencias` con `en_archivo: true` y `rutas`) hace que `leyes/<año>/LISR/art-0096.md` y `art-0152.md` lleven, debajo del título, el aviso "La tabla de este artículo es la de la ley. Para 2026 se aplica la tarifa actualizada del Anexo 8 de la RMF 2026: ..." y que `_meta.json` lo registre (lo muestra también `obtener`). `tablas/2026/LISR/tablas.json` apunta a la tarifa del anexo con `anexo_8`. El validador comprueba que esas rutas existan. Si se cambian los textos, regenerar con `scripts/extraer.py LISR`.
+`fuentes.json` (LISR, `advertencias` con `en_archivo: true` y `rutas`) hace que `leyes/<año>/LISR/art-0096.md` y `art-0152.md` lleven, debajo del título, el aviso "La tabla de este artículo es la de la ley; no es la que se aplica. Se aplica la tarifa actualizada del Anexo 8 de la RMF de cada año: ..." (cita la ruta de cada año, para que el artículo no parezca modificado al cambiar de año) y que `_meta.json` lo registre (lo muestra también `obtener`). `tablas/2026/LISR/tablas.json` apunta a la tarifa del anexo con `anexo_8`. El validador comprueba que esas rutas existan. Si se cambian los textos, regenerar con `scripts/extraer.py LISR`.
 
 ## Vigilancia
 

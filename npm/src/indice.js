@@ -2,6 +2,7 @@
 // Sin acentos, prefijos para términos de más de 2 letras, primero todas las palabras (AND) y si no hay nada, cualquiera (OR).
 // Se justifica no usar minisearch: son ~2500 documentos, el índice se arma en menos de un segundo y así no hay otra dependencia.
 import path from "node:path";
+import { yearInForce } from "./almacen.js";
 
 export const plegar = (s) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 export const tokens = (s) => plegar(s).match(/[\p{L}\p{N}_]+/gu) || [];
@@ -290,7 +291,7 @@ export function buscarTodo(almacen, { leyes, reglas }, consulta, { ley = null, a
     const amp = glosario ? glosario.expandir(consulta) : null;
     if (amp?.entradas.length) ampliacion = amp;
     const anios = almacen.aniosReglas();
-    if (anios.length) encontradas = reglas().buscarReglas(consulta, { anio: anio ?? Math.max(...anios), limite: soloRmf ? limite : Math.min(limite, 5), ampliacion: amp });
+    if (anios.length) encontradas = reglas().buscarReglas(consulta, { anio: anio ?? yearInForce(anios), limite: soloRmf ? limite : Math.min(limite, 5), ampliacion: amp });
   }
   return { resultados: r.resultados, reglas: encontradas, ampliacion };
 }

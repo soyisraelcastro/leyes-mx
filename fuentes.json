@@ -1,5 +1,5 @@
 {
-  "_comentario": "Lista de ordenamientos. Para agregar uno (LSS, LINFONAVIT, LIEPS, LIF...) basta una entrada nueva aqui; no se toca codigo. 'ultimo_articulo_esperado' es un control independiente (numero del ultimo articulo de la parte numerada del cuerpo, verificado a mano contra el PDF).",
+  "_comentario": "Lista de ordenamientos. Para agregar uno (LSS, LINFONAVIT, LIEPS, LIF...) basta una entrada nueva aqui; no se toca codigo. 'ultimo_articulo_esperado' es un control independiente (numero del ultimo articulo de la parte numerada del cuerpo, verificado a mano contra el PDF). 'por_anio' sobrescribe campos de la ficha para un año (p. ej. la LIF, que cada año es otro PDF).",
   "anio_vigencia_actual": 2026,
   "fuente_indice": "https://www.diputados.gob.mx/LeyesBiblio/index.htm",
   "leyes": [
@@ -16,10 +16,12 @@
             "152"
           ],
           "en_archivo": true,
-          "texto": "La tabla de este artículo es la de la ley. Para 2026 se aplica la tarifa actualizada del Anexo 8 de la RMF 2026: rmf/2026/anexo-8/B-V-tarifa-mensual-2026.md (mensual) y C-II-tarifa-anual-2026.md (anual)",
+          "texto": "La tabla de este artículo es la de la ley; no es la que se aplica. Se aplica la tarifa actualizada del Anexo 8 de la RMF de cada año: para 2026, rmf/2026/anexo-8/B-V-tarifa-mensual-2026.md (mensual) y C-II-tarifa-anual-2026.md (anual); para 2027, rmf/2027/anexo-8/B-V-tarifa-mensual-2027.md (mensual) y C-II-tarifa-anual-2027.md (anual)",
           "rutas": [
             "rmf/2026/anexo-8/B-V-tarifa-mensual-2026.md",
-            "rmf/2026/anexo-8/C-II-tarifa-anual-2026.md"
+            "rmf/2026/anexo-8/C-II-tarifa-anual-2026.md",
+            "rmf/2027/anexo-8/B-V-tarifa-mensual-2027.md",
+            "rmf/2027/anexo-8/C-II-tarifa-anual-2027.md"
           ]
         }
       ]
@@ -130,7 +132,21 @@
       "ultimo_articulo_esperado": 34,
       "anual": true,
       "cruce_encabezados_ajenos": 2,
-      "nota": "Ley anual: solo rige en el ejercicio fiscal 2026. La de 2027 tendrá su propia carpeta (otra sigla o año) y NO hereda de la de 2026 (una capa sin hereda_de es completa; ver docs/criterio-anios.md). cruce_encabezados_ajenos: 2 renglones de la tabla del art. 1 (\"Artículo 2o., fracción I, inciso D).\" y \"Artículo 2o.-A.\", conceptos del IEPS) que el cruce sin -layout cuenta como encabezados."
+      "nota": "Ley anual: solo rige en el ejercicio fiscal 2026. La de 2027 tendrá su propia carpeta (otra sigla o año) y NO hereda de la de 2026 (una capa sin hereda_de es completa; ver docs/criterio-anios.md). cruce_encabezados_ajenos: 2 renglones de la tabla del art. 1 (\"Artículo 2o., fracción I, inciso D).\" y \"Artículo 2o.-A.\", conceptos del IEPS) que el cruce sin -layout cuenta como encabezados.",
+      "por_anio": {
+        "2027": {
+          "nombre": "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2027",
+          "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIF_2027.pdf",
+          "ultimo_articulo_esperado": 34,
+          "advertencias": [
+            {
+              "articulos": ["25"],
+              "en_archivo": true,
+              "texto": "La fracción XIX de este artículo entra en vigor el 1 de julio de 2027 (Primero transitorio, DOF 13-11-2026); el resto, el 1 de enero de 2027."
+            }
+          ]
+        }
+      }
     },
     {
       "sigla": "LINFONAVIT",
@@ -254,6 +270,7 @@
   ],
   "rmf": [
     {
+      "anio": 2026,
       "sigla": "RMF",
       "tipo": "resolucion",
       "nombre": "Resolución Miscelánea Fiscal para 2026",
@@ -261,6 +278,16 @@
       "publicacion_dof": "2025-12-28",
       "archivo": "RMF.pdf",
       "url": "https://sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rmf/rmf/RMF_2026-DOF-28122025.pdf"
+    },
+    {
+      "anio": 2027,
+      "sigla": "RMF",
+      "tipo": "resolucion",
+      "nombre": "Resolución Miscelánea Fiscal para 2027",
+      "carpeta": "rmf",
+      "publicacion_dof": "2026-12-29",
+      "archivo": "RMF.pdf",
+      "url": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/rmf/RMF_2027-DOF-29122026.pdf"
     }
   ],
   "_comentario_rmf": "Resoluciones de la RMF (una regla por archivo, ver docs/rmf.md). Solo el texto publicado en el DOF; sin versiones anticipadas ni compiladas. Las resoluciones de modificación se agregan aquí, una por una."

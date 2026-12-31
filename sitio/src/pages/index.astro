@@ -21,7 +21,7 @@ const ref = reforma();
 const nombre = { LISR: "Ley del Impuesto sobre la Renta", RLISR: "Reglamento de la Ley del ISR", LIVA: "Ley del Impuesto al Valor Agregado",
   RLIVA: "Reglamento de la Ley del IVA", CFF: "Código Fiscal de la Federación", RCFF: "Reglamento del Código Fiscal de la Federación", LFT: "Ley Federal del Trabajo", LSS: "Ley del Seguro Social",
   RACERF: "Reglamento de la LSS en materia de afiliación, clasificación de empresas, recaudación y fiscalización",
-  LFDC: "Ley Federal de los Derechos del Contribuyente", LOPDC: "Ley Orgánica de la Procuraduría de la Defensa del Contribuyente", LIEPS: "Ley del Impuesto Especial sobre Producción y Servicios", LIF: "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2026",
+  LFDC: "Ley Federal de los Derechos del Contribuyente", LOPDC: "Ley Orgánica de la Procuraduría de la Defensa del Contribuyente", LIEPS: "Ley del Impuesto Especial sobre Producción y Servicios", LIF: "Ley de Ingresos de la Federación del ejercicio",
   LCF: "Ley de Coordinación Fiscal",
   LINFONAVIT: "Ley del Instituto del Fondo Nacional de la Vivienda para los Trabajadores",
   RIPAED: "Reglamento de inscripción, pago de aportaciones y entero de descuentos al INFONAVIT",
@@ -105,9 +105,9 @@ const mx = (n) => n.toLocaleString("es-MX");
           </ul>
           {ref && (
             <>
-              <h3 class="grupo">Proyectos, siempre aparte</h3>
+              <h3 class="grupo">{ref.esLey ? "Reforma fiscal" : "Proyectos, siempre aparte"}</h3>
               <ul class="leyes-l">
-                <li class="proy"><span class="sigla">{ref.anio}</span><span class="nom">Paquete Económico y reformas publicadas o en trámite, aún no vigentes, rotulados aparte</span><span class="cuenta">No es ley vigente</span></li>
+                <li class="proy"><span class="sigla">{ref.anio}</span><span class="nom">{ref.esLey ? "Reforma del Paquete Económico: qué se publicó en el DOF y desde cuándo rige" : "Paquete Económico y reformas publicadas o en trámite, aún no vigentes, rotulados aparte"}</span><span class="cuenta">{ref.esLey ? "Ya es ley" : "No es ley vigente"}</span></li>
               </ul>
             </>
           )}

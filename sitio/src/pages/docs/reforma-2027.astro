@@ -3,10 +3,12 @@ import Docs from "../../layouts/Docs.astro";
 import { reforma } from "../../lib/datos.mjs";
 const ref = reforma();
 ---
-<Docs titulo="Reforma 2027" descripcion="Estado de la reforma fiscal 2027: publicada en el Diario Oficial de la Federación pero no vigente antes de su fecha de entrada en vigor; si aún no se publica, en trámite.">
+<Docs titulo="Reforma 2027" descripcion="Reforma fiscal 2027: qué se publicó en el Diario Oficial de la Federación, desde cuándo rige y la línea de tiempo del trámite.">
   {ref ? (<>
-    <h1>{ref.publicadoDof ? `Reforma ${ref.anio}: publicada en el DOF, no vigente todavía` : `Reforma ${ref.anio}: en trámite, no es ley`}</h1>
-    {ref.publicadoDof ? (
+    <h1>{ref.esLey ? `Reforma ${ref.anio}: ya es ley` : ref.publicadoDof ? `Reforma ${ref.anio}: publicada en el DOF, no vigente todavía` : `Reforma ${ref.anio}: en trámite, no es ley`}</h1>
+    {ref.esLey ? (
+      <p class="aviso"><strong>Rige desde el 1 de enero de {ref.anio}.</strong> El Diario Oficial de la Federación publicó el {ref.publicadoDof} la Ley de Ingresos {ref.anio} y las reformas a la Ley del Impuesto sobre la Renta y a la Ley Federal de Derechos. La base trae la LISR y la Ley de Ingresos con vigencia {ref.anio}, y conserva el texto de {ref.anio - 1} para los hechos de ese ejercicio.</p>
+    ) : ref.publicadoDof ? (
       <p class="aviso"><strong>Publicada no es vigente.</strong> El Diario Oficial de la Federación publicó el {ref.publicadoDof} los decretos de la Ley de Ingresos, de la Ley del Impuesto sobre la Renta y de la Ley Federal de Derechos {ref.anio}. Entran en vigor el 1 de enero de {ref.anio}: antes de esa fecha no son ley vigente y el asistente sigue citando el texto vigente. Los textos de la reforma {ref.anio} están en una carpeta aparte y siempre salen marcados como no vigentes.</p>
     ) : (
       <p class="aviso"><strong>Un proyecto no es ley hasta que se publica en el Diario Oficial de la Federación.</strong> Los textos de la reforma {ref.anio} están en una carpeta aparte, el asistente no los usa salvo que se pidan, y siempre salen marcados como proyecto.</p>

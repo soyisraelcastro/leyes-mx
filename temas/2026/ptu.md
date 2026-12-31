@@ -14,6 +14,8 @@ Palabras: participación de los trabajadores en las utilidades, PTU, reparto de 
 | LFT | 123 | 6 | encabezado, texto | [art-0123.md](../../leyes/2026/LFT/art-0123.md) |
 | LFT | 575 | 6 | encabezado, texto | [art-0575.md](../../leyes/2026/LFT/art-0575.md) |
 | LFT | 683 | 6 | encabezado, texto | [art-0683.md](../../leyes/2026/LFT/art-0683.md) |
+| RMF | regla 3.8.1 | 6 | texto | [regla-3.8.1.md](../../rmf/2026/rmf/reglas/regla-3.8.1.md) |
+| RMF | regla 3.8.2 | 6 | texto | [regla-3.8.2.md](../../rmf/2026/rmf/reglas/regla-3.8.2.md) |
 | LFT | 118 | 5 | encabezado | [art-0118.md](../../leyes/2026/LFT/art-0118.md) |
 | LFT | 119 | 5 | encabezado | [art-0119.md](../../leyes/2026/LFT/art-0119.md) |
 | LFT | 120 | 5 | encabezado | [art-0120.md](../../leyes/2026/LFT/art-0120.md) |
@@ -42,8 +44,6 @@ Palabras: participación de los trabajadores en las utilidades, PTU, reparto de 
 | LFT | 590 | 5 | encabezado | [art-0590.md](../../leyes/2026/LFT/art-0590.md) |
 | LFT | 684 | 5 | encabezado | [art-0684.md](../../leyes/2026/LFT/art-0684.md) |
 | LISR | 109 | 4 | texto | [art-0109.md](../../leyes/2026/LISR/art-0109.md) |
-| RMF | regla 3.8.1 | 4 | texto | [regla-3.8.1.md](../../rmf/2026/rmf/reglas/regla-3.8.1.md) |
-| RMF | regla 3.8.2 | 4 | texto | [regla-3.8.2.md](../../rmf/2026/rmf/reglas/regla-3.8.2.md) |
 | LISR | 14 | 3 | texto | [art-0014.md](../../leyes/2026/LISR/art-0014.md) |
 | LISR | 9 | 3 | texto | [art-0009.md](../../leyes/2026/LISR/art-0009.md) |
 | LISR | 212 | 2 | texto | [art-0212.md](../../leyes/2026/LISR/art-0212.md) |

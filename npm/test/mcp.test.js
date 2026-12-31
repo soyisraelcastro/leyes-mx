@@ -2,6 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { Almacen, yearInForce } from "../src/almacen.js";
+import { Indice } from "../src/indice.js";
+import { respuestaBusqueda } from "../src/respuestas.js";
 import { BIN, REPO } from "./ayuda.js";
 
 let c;
@@ -19,7 +25,7 @@ test("initialize y tools/list", async () => {
   assert.equal(info.name, "leyes-mx");
   assert.match(c.getInstructions(), /no verificado/);
   const { tools } = await c.listTools();
-  assert.deepEqual(tools.map((t) => t.name).sort(), ["buscar", "estado_reforma", "listar_leyes", "obtener_articulo", "obtener_regla", "obtener_subsidio_empleo", "obtener_tarifa", "obtener_transitorios", "temas"]);
+  assert.deepEqual(tools.map((t) => t.name).sort(), ["buscar", "estado_reforma", "listar_leyes", "obtener_articulo", "obtener_indicador", "obtener_regla", "obtener_subsidio_empleo", "obtener_tarifa", "obtener_transitorios", "temas"]);
   for (const t of tools) assert.equal(t.annotations.readOnlyHint, true);
 });
 
@@ -49,6 +55,8 @@ test("lo que no está en la base: el RESULTADO de cada herramienta manda pregunt
     ["buscar", { consulta: "zzzqqqxxx wwwvvvyyy" }],
     ["obtener_tarifa", { tarifa: "Z-9" }],
     ["obtener_subsidio_empleo", { documento: "no-existe" }],
+    ["obtener_indicador", { indicador: "tiie" }],
+    ["obtener_indicador", { indicador: "inpc", anio: 2031, mes: 1 }],
     ["obtener_transitorios", { ley: "XXX" }],
   ];
   for (const [name, args] of llamadas) {
@@ -59,7 +67,7 @@ test("lo que no está en la base: el RESULTADO de cada herramienta manda pregunt
 });
 
 test("obtener_articulo: cita, variantes y advertencia de la LFT", async () => {
-  const r = await c.callTool({ name: "obtener_articulo", arguments: { ley: "lisr", articulo: "113 e" } });
+  const r = await c.callTool({ name: "obtener_articulo", arguments: { ley: "lisr", articulo: "113 e", anio: 2026 } });
   const t = txt(r);
   assert.match(t, /Cita: LISR art\. 113-E, vigencia 2026, última reforma DOF 2024-04-01/);
   assert.match(t, /Estatus: vigente/);
@@ -117,12 +125,29 @@ test("buscar: vigente por defecto, proyectos solo si se piden y marcados", async
   const r = await c.callTool({ name: "buscar", arguments: { consulta: "recargos deducibles", ley: "LISR" } });
   assert.match(txt(r), /solo ley vigente/);
   assert.ok(r.structuredContent.resultados.every((x) => ["vigente", "derogado"].includes(x.estatus)));
-  const p = await c.callTool({ name: "buscar", arguments: { consulta: "78-E armadoras", incluir_proyectos: true, limite: 20 } });
-  const res = p.structuredContent.resultados;
-  assert.ok(res.some((x) => x.estatus === "proyecto"));
-  assert.match(txt(p), /PROYECTO, NO ES LEY VIGENTE/);
   const sin = await c.callTool({ name: "buscar", arguments: { consulta: "zzzqqqxxx wwwvvvyyy" } });
   assert.match(txt(sin), /NO VERIFICADO/);
+});
+
+test("a bill (proyecto) is only returned on request and always labeled", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "leyes-mx-bill-"));
+  try {
+    fs.cpSync(path.join(REPO, "leyes", "2026", "LFDC"), path.join(root, "leyes", "2026", "LFDC"), { recursive: true });
+    fs.cpSync(path.join(REPO, "proyectos", "2027", "historico", "LISR"), path.join(root, "proyectos", "2027", "LISR"), { recursive: true });
+    const store = new Almacen(root);
+    assert.equal(store.obtenerArticulo("LISR", "78-E", { anio: 2027 }), null);
+    assert.equal(new Indice(store).buscar("armadoras").filter((x) => x.estatus === "proyecto").length, 0);
+    const found = new Indice(store, { proyectos: true }).buscar("78-E mecanismo de control", { incluirProyectos: true, limite: 20 });
+    assert.ok(found.some((x) => x.estatus === "proyecto"));
+    assert.match(respuestaBusqueda("78-E", found, { incluirProyectos: true }), /PROYECTO, NO ES LEY VIGENTE/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("yearInForce: the next year's data is not used before January 1", () => {
+  assert.equal(yearInForce([2026, 2027], new Date(2026, 11, 31)), 2026);
+  assert.equal(yearInForce([2026, 2027], new Date(2027, 0, 1)), 2027);
+  assert.equal(yearInForce([2027], new Date(2026, 11, 31)), 2027);
+  assert.equal(yearInForce([]), null);
 });
 
 test("buscar encuentra reglas de la RMF: el caso reportado (DIOT y RESICO) con las consultas que hizo el asistente", async () => {
@@ -167,8 +192,8 @@ test("listar_leyes, estado_reforma y obtener_transitorios", async () => {
   const l = txt(await c.callTool({ name: "listar_leyes", arguments: {} }));
   for (const s of ["LISR", "LIVA", "CFF", "LFT", "LSS", "LFDC", "LCF", "LOPDC", "LIEPS", "LIF", "LINFONAVIT", "LSAR", "RLISR", "RLIVA", "RCFF", "RACERF", "RIPAED", "RLSAR"]) assert.match(l, new RegExp(s));
   const e = txt(await c.callTool({ name: "estado_reforma", arguments: {} }));
-  assert.match(e, /es_ley_vigente: false/);
-  assert.match(e, /NO es ley vigente/);
+  assert.match(e, /es_ley_vigente: true/);
+  assert.doesNotMatch(e, /PROYECTO: este texto NO es ley vigente/);
   const t = await c.callTool({ name: "obtener_transitorios", arguments: { ley: "LFT" } });
   assert.match(txt(t), /Transitorios de Ley Federal del Trabajo/);
   assert.match(txt(t), /ADVERTENCIA|TRANSITORIOS/);
@@ -176,20 +201,32 @@ test("listar_leyes, estado_reforma y obtener_transitorios", async () => {
   assert.match(n, /NO VERIFICADO/);
 });
 
-test("un proyecto nunca sale como vigente en obtener_articulo por defecto", async () => {
-  const r = await c.callTool({ name: "obtener_articulo", arguments: { ley: "LISR", articulo: "78-E", anio: 2027 } });
-  assert.match(txt(r), /NO VERIFICADO/);
+test("LISR 2027: new, amended and repealed articles, and 2026 stays as it was", async () => {
+  const get = async (articulo, anio) => txt(await c.callTool({ name: "obtener_articulo", arguments: { ley: "LISR", articulo, anio } }));
+  assert.match(await get("78-E", 2026), /NO VERIFICADO/);
+  assert.match(await get("78-E", 2027), /Cita: LISR art\. 78-E, vigencia 2027, última reforma DOF 2026-11-13/);
+  assert.match(await get("113-E", 2026), /tres millones quinientos mil pesos/);
+  assert.match(await get("113-E", 2027), /cinco millones de pesos/);
+  assert.match(await get("59", 2027), /derogado/i);
+  const lif = await c.callTool({ name: "obtener_articulo", arguments: { ley: "LIF", articulo: "1", anio: 2027 } });
+  assert.match(txt(lif), /Ejercicio Fiscal de 2027/);
 });
 
 test("obtener_tarifa: la mensual 2026 sale del Anexo 8 con las cifras del PDF", async () => {
-  const r = await c.callTool({ name: "obtener_tarifa", arguments: { tarifa: "B-V" } });
+  const r = await c.callTool({ name: "obtener_tarifa", arguments: { tarifa: "B-V", anio: 2026 } });
   const t = txt(r);
   assert.match(t, /Anexo 8 de la RMF 2026, apartado B\.V \| vigencia 2026 \| publicado en el DOF 2025-12-28/);
   assert.match(t, /\| 0\.01 \| 844\.59 \| 0\.00 \| 1\.92 \|/);
   assert.match(t, /\| 844\.60 \| 7,168\.51 \| 16\.22 \| 6\.40 \|/);
   assert.match(t, /\| 425,642\.00 \| En adelante \| 133,488\.54 \| 35\.00 \|/);
-  const anual = txt(await c.callTool({ name: "obtener_tarifa", arguments: { tarifa: "c.ii" } }));
+  const anual = txt(await c.callTool({ name: "obtener_tarifa", arguments: { tarifa: "c.ii", anio: 2026 } }));
   assert.match(anual, /\| 10,135\.12 \| 86,022\.11 \| 194\.59 \| 6\.40 \|/);
+});
+
+test("obtener_tarifa: 2027 comes from its own annex", async () => {
+  const t = txt(await c.callTool({ name: "obtener_tarifa", arguments: { tarifa: "B-V", anio: 2027 } }));
+  assert.match(t, /Anexo 8 de la RMF 2027, apartado B\.V \| vigencia 2027 \| publicado en el DOF 2026-12-29/);
+  assert.match(t, /\| 0\.01 \| 844\.59 \| 0\.00 \| 1\.92 \|/);
 });
 
 test("obtener_tarifa: lista, apartado ambiguo y tarifa inexistente", async () => {
@@ -203,7 +240,7 @@ test("obtener_tarifa: lista, apartado ambiguo y tarifa inexistente", async () =>
 });
 
 test("obtener_subsidio_empleo: parámetros 2026 del decreto, UMA del INEGI y el cálculo derivado marcado como tal", async () => {
-  const r = await c.callTool({ name: "obtener_subsidio_empleo", arguments: {} });
+  const r = await c.callTool({ name: "obtener_subsidio_empleo", arguments: { anio: 2026 } });
   const t = txt(r);
   assert.equal(r.structuredContent.encontrado, true);
   assert.deepEqual(r.structuredContent.parametros, { limite_ingresos_mensuales: "11492.66", porcentaje_uma_febrero_a_diciembre: "15.02", porcentaje_uma_enero: "15.59", divisor_periodos_menores_a_un_mes: "30.4", vigencia_desde: "2026-01-01" });
@@ -215,12 +252,23 @@ test("obtener_subsidio_empleo: parámetros 2026 del decreto, UMA del INEGI y el 
   assert.match(t, /NO VERIFICADO: Modificaciones al decreto publicadas después del 31-12-2025/);
 });
 
+test("obtener_subsidio_empleo 2027: decree figures, and February to December follows the UMA (never an estimate)", async () => {
+  const r = await c.callTool({ name: "obtener_subsidio_empleo", arguments: { anio: 2027 } });
+  const t = txt(r);
+  assert.equal(r.structuredContent.parametros.limite_ingresos_mensuales, "12699.39");
+  assert.match(t, /reforma del 28-12-2026/);
+  assert.match(t, /Enero 2027: UMA mensual \$3,566\.22 x 17\.82% = \$635\.50/);
+  if (r.structuredContent.uma["2027"]) assert.match(t, /Febrero a diciembre 2027: UMA mensual \$[\d,.]+ x 17\.13% = \$[\d,.]+/);
+  else assert.match(t, /Febrero a diciembre 2027: PENDIENTE\./);
+  assert.doesNotMatch(t, /undefined|NaN|\$0\.00/);
+});
+
 test("obtener_subsidio_empleo: texto del decreto de 2025 y el consolidado, íntegros", async () => {
-  const d = txt(await c.callTool({ name: "obtener_subsidio_empleo", arguments: { documento: "modificacion-2025-12-31" } }));
+  const d = txt(await c.callTool({ name: "obtener_subsidio_empleo", arguments: { documento: "modificacion-2025-12-31", anio: 2026 } }));
   assert.match(d, /=== DECRETO por el que se modifica el diverso que otorga el subsidio para el empleo/i);
   assert.match(d, /no excedan de \$11,492\.66 \(once mil cuatrocientos noventa y dos pesos 66\/100 M\.N\.\)/);
   assert.match(d, /para calcular el Subsidio para el Empleo correspondiente al mes de enero de 2026, el valor mensual de la Unidad de Medida y Actualización se deberá multiplicar por 15\.59%, en sustitución del porcentaje de 15\.02%/);
-  const v = txt(await c.callTool({ name: "obtener_subsidio_empleo", arguments: { documento: "vigente-2026" } }));
+  const v = txt(await c.callTool({ name: "obtener_subsidio_empleo", arguments: { documento: "vigente-2026", anio: 2026 } }));
   assert.match(v, /no es una publicación oficial/);
   assert.match(v, /Artículo Segundo \(decreto del 01-05-2024; párrafos 1, 3, 4 y 5 según el decreto del 31-12-2025/);
   assert.ok(!/11\.82%|13\.8%/.test(v.split("## Artículos Tercero")[0].split("## Artículo Segundo")[1]));
@@ -231,8 +279,14 @@ test("obtener_subsidio_empleo: texto del decreto de 2025 y el consolidado, ínte
 test("los artículos 96 y 152 de la LISR remiten al Anexo 8", async () => {
   for (const art of ["96", "152"]) {
     const t = txt(await c.callTool({ name: "obtener_articulo", arguments: { ley: "LISR", articulo: art } }));
-    assert.match(t, /Anexo 8 de la RMF 2026/);
+    assert.match(t, /Anexo 8 de la RMF de cada año: para 2026, .*para 2027, /);
   }
+});
+
+test("obtener_regla: the notice names the resolution of the requested year", async () => {
+  const get = async (anio) => txt(await c.callTool({ name: "obtener_regla", arguments: { regla: "2.7.1.1", anio } }));
+  assert.match(await get(2026), /Miscelánea Fiscal para 2026 tal como se publicó en el DOF el 28-12-2025\. NO tiene aplicadas las resoluciones de modificación de 2026 \(DOF 09-07/);
+  assert.match(await get(2027), /Miscelánea Fiscal para 2027 tal como se publicó en el DOF el 29-12-2026/);
 });
 
 test("obtener_regla: texto, fundamento, remisiones y la advertencia de que no trae las modificaciones", async () => {
@@ -284,4 +338,10 @@ test("obtener_regla y temas llevan el texto completo en structuredContent.texto,
     assert.equal(r.structuredContent.texto, r.content[0].text);
     assert.ok(r.structuredContent.texto.length > 100);
   }
+});
+
+test("LIF 2027 art. 25 warns that fraction XIX starts on July 1; the 2026 law has no such warning", async () => {
+  const get = async (anio) => txt(await c.callTool({ name: "obtener_articulo", arguments: { ley: "LIF", articulo: "25", anio } }));
+  assert.match(await get(2027), /ADVERTENCIA: La fracción XIX de este artículo entra en vigor el 1 de julio de 2027/);
+  assert.doesNotMatch(await get(2026), /1 de julio de 2027/);
 });

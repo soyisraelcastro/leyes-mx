@@ -1,0 +1,777 @@
+{
+ "id": "salario-minimo",
+ "nombre": "Salarios mínimos generales y profesionales",
+ "publica": "CONASAMI",
+ "fundamento": "LFT arts. 90 a 97 y 570",
+ "fecha_descarga": "2026-12-31",
+ "nota": "Pesos diarios. El equivalente mensual es el de la resolución: diario x 365 / 12.",
+ "aviso": "Dato informativo copiado de la fuente oficial que se cita; la fuente oficial prevalece.",
+ "valores": {
+  "2026": {
+   "vigente_desde": "2026-01-01",
+   "vigente_hasta": "2026-12-31",
+   "general": {
+    "diario": "315.04",
+    "mensual": "9582.47"
+   },
+   "frontera_norte": {
+    "diario": "440.87",
+    "mensual": "13409.80",
+    "municipios": "Ensenada, Playas de Rosarito, Mexicali, Tecate, Tijuana, San Quintín y San Felipe, en el Estado de Baja California; San Luis Río Colorado, Puerto Peñasco, General Plutarco Elías Calles, Caborca, Altar, Sáric, Nogales, Santa Cruz, Cananea, Naco y Agua Prieta, en el Estado de Sonora; Janos, Ascensión, Juárez, Práxedis G. Guerrero, Guadalupe, Coyame del Sotol, Ojinaga y Manuel Benavides, en el Estado de Chihuahua; Ocampo, Acuña, Zaragoza, Jiménez, Piedras Negras, Nava, Guerrero e Hidalgo, en el Estado de Coahuila de Zaragoza; Anáhuac, en el Estado de Nuevo León; y Nuevo Laredo, Guerrero, Mier, Miguel Alemán, Camargo, Gustavo Díaz Ordaz, Reynosa, Río Bravo, Valle Hermoso y Matamoros, en el Estado de Tamaulipas"
+   },
+   "profesionales": [
+    {
+     "numero": 1,
+     "oficio": "Albañilería, oficial de",
+     "general": "363.44",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 2,
+     "oficio": "Boticas, farmacias y droguería, dependiente(a) de mostrador en",
+     "general": "321.26",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 3,
+     "oficio": "Buldozer y/o traxcavo, operador(a) de",
+     "general": "380.74",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 4,
+     "oficio": "Cajero(a) de máquina registradora",
+     "general": "326.84",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 5,
+     "oficio": "Cantinero(a) preparador de bebidas",
+     "general": "333.52",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 6,
+     "oficio": "Carpintero(a) de obra negra",
+     "general": "363.44",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 7,
+     "oficio": "Carpintero(a) en la fabricación y reparación de muebles, oficial",
+     "general": "357.45",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 8,
+     "oficio": "Cocinero(a), mayor(a) en restaurantes, fondas y demás establecimientos de preparación y venta de alimentos",
+     "general": "368.05",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 9,
+     "oficio": "Colchones, oficial en fabricación y reparación de",
+     "general": "336.83",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 10,
+     "oficio": "Colocador(a) de mosaicos y azulejos, oficial",
+     "general": "356.19",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 11,
+     "oficio": "Construcción de edificios y casas habitación, yesero(a) en",
+     "general": "339.20",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 12,
+     "oficio": "Cortador(a) en talleres y fábricas de manufactura de calzado, oficial",
+     "general": "330.31",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 13,
+     "oficio": "Costurero(a) en confección de ropa en talleres o fábricas",
+     "general": "326.38",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 14,
+     "oficio": "Costurero(a) en confección de ropa en trabajo a domicilio",
+     "general": "334.94",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 15,
+     "oficio": "Chofer acomodador(a) de automóviles en estacionamientos",
+     "general": "341.42",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 16,
+     "oficio": "Chofer de camión de carga en general",
+     "general": "370.90",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 17,
+     "oficio": "Chofer de camioneta de carga en general",
+     "general": "360.39",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 18,
+     "oficio": "Chofer operador(a) de vehículos con grúa",
+     "general": "346.67",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 19,
+     "oficio": "Draga, operador(a) de",
+     "general": "384.25",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 20,
+     "oficio": "Ebanista en fabricación y reparación de muebles, oficial",
+     "general": "362.61",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 21,
+     "oficio": "Electricista instalador(a) y reparador(a) de instalaciones eléctricas, oficial",
+     "general": "356.19",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 22,
+     "oficio": "Electricista en la reparación de automóviles y camiones, oficial",
+     "general": "359.63",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 23,
+     "oficio": "Electricista reparador(a) de motores y/o generadores en talleres de servicio, oficial",
+     "general": "346.67",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 24,
+     "oficio": "Empleado(a) de góndola, anaquel o sección en tienda de autoservicio",
+     "general": "320.32",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 25,
+     "oficio": "Encargado(a) de bodega y/o almacén",
+     "general": "331.76",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 26,
+     "oficio": "Ferreterías y tlapalerías, dependiente(a) en",
+     "general": "338.38",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 27,
+     "oficio": "Fogonero(a) de calderas de vapor",
+     "general": "349.22",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 28,
+     "oficio": "Gasolinero(a), oficial",
+     "general": "326.38",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 29,
+     "oficio": "Herrería, oficial de",
+     "general": "351.59",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 30,
+     "oficio": "Hojalatero(a) en la reparación de automóviles y camiones, oficial",
+     "general": "357.45",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 31,
+     "oficio": "Jornalero(a) agrícola y/o trabajador(a) del campo",
+     "general": "356.16",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 32,
+     "oficio": "Lubricador(a) de automóviles, camiones y otros vehículos de motor",
+     "general": "328.83",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 33,
+     "oficio": "Manejador(a) en granja avícola",
+     "general": "316.85",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 34,
+     "oficio": "Maquinaria agrícola, operador(a) de",
+     "general": "365.24",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 35,
+     "oficio": "Máquinas para madera en general, oficial operador(a) de",
+     "general": "349.22",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 36,
+     "oficio": "Mecánico(a) en reparación de automóviles y camiones, oficial",
+     "general": "375.35",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 37,
+     "oficio": "Montador(a) en talleres y fábricas de calzado, oficial",
+     "general": "330.31",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 38,
+     "oficio": "Peluquero(a) y cultor(a) de belleza",
+     "general": "341.42",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 39,
+     "oficio": "Pintor(a) de automóviles y camiones, oficial",
+     "general": "351.59",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 40,
+     "oficio": "Pintor(a) de casas, edificios y construcciones en general, oficial",
+     "general": "349.22",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 41,
+     "oficio": "Planchador(a) a máquina en tintorerías, lavandería y establecimientos similares",
+     "general": "326.84",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 42,
+     "oficio": "Plomero(a) en instalaciones sanitarias, oficial",
+     "general": "349.84",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 43,
+     "oficio": "Radiotécnico(a) reparador(a) de aparatos eléctricos y electrónicos, oficial",
+     "general": "362.61",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 44,
+     "oficio": "Recamarero(a) en hoteles, moteles y otros establecimientos de hospedaje",
+     "general": "320.32",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 45,
+     "oficio": "Refaccionaria de automóviles y camiones, dependiente(a) de mostrador en",
+     "general": "331.76",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 46,
+     "oficio": "Reparador(a) de aparatos eléctricos para el hogar, oficial",
+     "general": "345.36",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 47,
+     "oficio": "Reportero(a) en prensa diaria impresa",
+     "general": "705.46",
+     "frontera_norte": "705.46"
+    },
+    {
+     "numero": 48,
+     "oficio": "Reportero(a) gráfico(a) en prensa diaria impresa",
+     "general": "705.46",
+     "frontera_norte": "705.46"
+    },
+    {
+     "numero": 49,
+     "oficio": "Repostero(a) o pastelero(a)",
+     "general": "363.44",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 50,
+     "oficio": "Sastrería en trabajo a domicilio, oficial de",
+     "general": "365.24",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 51,
+     "oficio": "Secretario(a) auxiliar",
+     "general": "374.60",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 52,
+     "oficio": "Soldador(a) con soplete o con arco eléctrico",
+     "general": "359.63",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 53,
+     "oficio": "Tablajero(a) y/o carnicero(a) en mostrador",
+     "general": "341.42",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 54,
+     "oficio": "Tapicero(a) de vestiduras de automóviles, oficial",
+     "general": "346.67",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 55,
+     "oficio": "Tapicero(a) en reparación de muebles, oficial",
+     "general": "346.67",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 56,
+     "oficio": "Trabajador(a) del hogar",
+     "general": "342.47",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 57,
+     "oficio": "Trabajador(a) social, técnico(a) en",
+     "general": "405.82",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 58,
+     "oficio": "Vaquero(a) ordeñador a máquina",
+     "general": "320.32",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 59,
+     "oficio": "Velador(a)",
+     "general": "326.38",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 60,
+     "oficio": "Vendedor(a) de piso de aparatos de uso doméstico",
+     "general": "334.94",
+     "frontera_norte": "440.87"
+    },
+    {
+     "numero": 61,
+     "oficio": "Zapatero(a) en talleres de reparación de calzado, oficial",
+     "general": "330.31",
+     "frontera_norte": "440.87"
+    }
+   ],
+   "publicado_dof": "2025-12-09",
+   "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/12/2025"
+  },
+  "2027": {
+   "vigente_desde": "2027-01-01",
+   "vigente_hasta": "2027-12-31",
+   "general": {
+    "diario": "348.12",
+    "mensual": "10588.65"
+   },
+   "frontera_norte": {
+    "diario": "462.91",
+    "mensual": "14080.18",
+    "municipios": "Ensenada, Playas de Rosarito, Mexicali, Tecate, Tijuana, San Quintín y San Felipe, en el Estado de Baja California; San Luis Río Colorado, Puerto Peñasco, General Plutarco Elías Calles, Caborca, Altar, Sáric, Nogales, Santa Cruz, Cananea, Naco y Agua Prieta, en el Estado de Sonora; Janos, Ascensión, Juárez, Práxedis G. Guerrero, Guadalupe, Coyame del Sotol, Ojinaga y Manuel Benavides, en el Estado de Chihuahua; Ocampo, Acuña, Zaragoza, Jiménez, Piedras Negras, Nava, Guerrero e Hidalgo, en el Estado de Coahuila de Zaragoza; Anáhuac, en el Estado de Nuevo León; y Nuevo Laredo, Guerrero, Mier, Miguel Alemán, Camargo, Gustavo Díaz Ordaz, Reynosa, Río Bravo, Valle Hermoso y Matamoros, en el Estado de Tamaulipas"
+   },
+   "profesionales": [
+    {
+     "numero": 1,
+     "oficio": "Albañilería, oficial de",
+     "general": "401.60",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 2,
+     "oficio": "Boticas, farmacias y droguerías, dependiente(a) de mostrador en",
+     "general": "354.99",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 3,
+     "oficio": "Buldózer y/o traxcavo, operador(a) de",
+     "general": "420.72",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 4,
+     "oficio": "Cajero(a) de máquina registradora",
+     "general": "361.16",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 5,
+     "oficio": "Cantinero(a) preparador(a) de bebidas",
+     "general": "368.54",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 6,
+     "oficio": "Carpintero(a) de obra negra",
+     "general": "401.60",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 7,
+     "oficio": "Carpintero(a) en la fabricación y reparación de muebles, oficial",
+     "general": "394.98",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 8,
+     "oficio": "Cocinero(a), mayor(a) en restaurantes, fondas y demás establecimientos de preparación y venta de alimentos",
+     "general": "406.70",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 9,
+     "oficio": "Colchones, oficial en fabricación y reparación de",
+     "general": "372.20",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 10,
+     "oficio": "Colocador(a) de mosaicos y azulejos, oficial",
+     "general": "393.59",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 11,
+     "oficio": "Construcción de edificios y casas habitación, yesero(a) en",
+     "general": "374.82",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 12,
+     "oficio": "Cortador(a) en talleres y fábricas de manufactura de calzado, oficial",
+     "general": "364.99",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 13,
+     "oficio": "Costurero(a) en confección de ropa en talleres o fábricas",
+     "general": "360.65",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 14,
+     "oficio": "Costurero(a) en confección de ropa en trabajo a domicilio",
+     "general": "370.11",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 15,
+     "oficio": "Chofer acomodador(a) de automóviles en estacionamientos",
+     "general": "377.27",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 16,
+     "oficio": "Chofer de camión de carga en general",
+     "general": "409.84",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 17,
+     "oficio": "Chofer de camioneta de carga en general",
+     "general": "398.23",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 18,
+     "oficio": "Chofer operador(a) de vehículos con grúa",
+     "general": "383.07",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 19,
+     "oficio": "Draga, operador(a) de",
+     "general": "424.60",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 20,
+     "oficio": "Ebanista en fabricación y reparación de muebles, oficial",
+     "general": "400.68",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 21,
+     "oficio": "Electricista instalador(a) y reparador(a) de instalaciones eléctricas, oficial",
+     "general": "393.59",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 22,
+     "oficio": "Electricista en la reparación de automóviles y camiones, oficial",
+     "general": "397.39",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 23,
+     "oficio": "Electricista reparador(a) de motores y/o generadores en talleres de servicio, oficial",
+     "general": "383.07",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 24,
+     "oficio": "Empleado(a) de góndola, anaquel o sección en tienda de autoservicio",
+     "general": "353.95",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 25,
+     "oficio": "Encargado(a) de bodega y/o almacén",
+     "general": "366.59",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 26,
+     "oficio": "Ferreterías y tlapalerías, dependiente(a) de mostrador en",
+     "general": "373.91",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 27,
+     "oficio": "Fogonero(a) de calderas de vapor",
+     "general": "385.89",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 28,
+     "oficio": "Gasolinero(a), oficial",
+     "general": "360.65",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 29,
+     "oficio": "Herrería, oficial de",
+     "general": "388.51",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 30,
+     "oficio": "Hojalatero(a) en la reparación de automóviles y camiones, oficial",
+     "general": "394.98",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 31,
+     "oficio": "Jornalero(a) agrícola y/o trabajador(a) del campo",
+     "general": "393.56",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 32,
+     "oficio": "Lubricador(a) de automóviles, camiones y otros vehículos de motor",
+     "general": "363.36",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 33,
+     "oficio": "Manejador(a) en granja avícola",
+     "general": "350.12",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 34,
+     "oficio": "Maquinaria agrícola, operador(a) de",
+     "general": "403.59",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 35,
+     "oficio": "Máquinas para madera en general, oficial operador(a) de",
+     "general": "385.89",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 36,
+     "oficio": "Mecánico(a) en reparación de automóviles y camiones, oficial",
+     "general": "414.76",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 37,
+     "oficio": "Montador(a) en talleres y fábricas de calzado, oficial",
+     "general": "364.99",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 38,
+     "oficio": "Peluquero(a) y cultor(a) de belleza",
+     "general": "377.27",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 39,
+     "oficio": "Pintor(a) de automóviles y camiones, oficial",
+     "general": "388.51",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 40,
+     "oficio": "Pintor(a) de casas, edificios y construcciones en general, oficial",
+     "general": "385.89",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 41,
+     "oficio": "Planchador(a) a máquina en tintorerías, lavanderías y establecimientos similares",
+     "general": "361.16",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 42,
+     "oficio": "Plomero(a) en instalaciones sanitarias, oficial",
+     "general": "386.57",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 43,
+     "oficio": "Radiotécnico(a) reparador(a) de aparatos eléctricos y electrónicos, oficial",
+     "general": "400.68",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 44,
+     "oficio": "Recamarero(a) en hoteles, moteles y otros establecimientos de hospedaje",
+     "general": "353.95",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 45,
+     "oficio": "Refaccionarias de automóviles y camiones, dependiente(a) de mostrador en",
+     "general": "366.59",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 46,
+     "oficio": "Reparador(a) de aparatos eléctricos para el hogar, oficial",
+     "general": "381.62",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 47,
+     "oficio": "Reportero(a) en prensa diaria impresa",
+     "general": "779.53",
+     "frontera_norte": "779.53"
+    },
+    {
+     "numero": 48,
+     "oficio": "Reportero(a) gráfico(a) en prensa diaria impresa",
+     "general": "779.53",
+     "frontera_norte": "779.53"
+    },
+    {
+     "numero": 49,
+     "oficio": "Repostero(a) o pastelero(a)",
+     "general": "401.60",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 50,
+     "oficio": "Sastrería en trabajo a domicilio, oficial de",
+     "general": "403.59",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 51,
+     "oficio": "Secretario(a) auxiliar",
+     "general": "413.93",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 52,
+     "oficio": "Soldador(a) con soplete o con arco eléctrico",
+     "general": "397.39",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 53,
+     "oficio": "Tablajero(a) y/o carnicero(a) en mostrador",
+     "general": "377.27",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 54,
+     "oficio": "Tapicero(a) de vestiduras de automóviles, oficial",
+     "general": "383.07",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 55,
+     "oficio": "Tapicero(a) en reparación de muebles, oficial",
+     "general": "383.07",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 56,
+     "oficio": "Trabajador(a) del hogar",
+     "general": "378.43",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 57,
+     "oficio": "Trabajo social, técnico(a) en",
+     "general": "448.43",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 58,
+     "oficio": "Vaquero(a) ordeñador(a) a máquina",
+     "general": "353.95",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 59,
+     "oficio": "Velador(a)",
+     "general": "360.65",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 60,
+     "oficio": "Vendedor(a) de piso de aparatos de uso doméstico",
+     "general": "370.11",
+     "frontera_norte": "462.91"
+    },
+    {
+     "numero": 61,
+     "oficio": "Zapatero(a) en talleres de reparación de calzado, oficial",
+     "general": "364.99",
+     "frontera_norte": "462.91"
+    }
+   ],
+   "publicado_dof": "2026-12-21",
+   "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=5808309&fecha=21/12/2026"
+  }
+ }
+}

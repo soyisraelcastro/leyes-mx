@@ -40,7 +40,17 @@ Las instrucciones del servidor y la descripción de cada herramienta le piden al
 
 ## Qué contiene
 
-Año de vigencia 2026 (texto vigente al 2026-11-02, descargado ese día):
+Dos años de vigencia: **2026** (completo) y **2027** (capa: solo lo que cambió, el resto se hereda). Sin indicar año se usa el vigente el día de la consulta.
+
+**2027**, qué cambió (revisado contra la Cámara y el DOF el 2026-12-31):
+
+| Sigla | Cambio | Fuente |
+|---|---|---|
+| LISR | 30 artículos modificados (13 de ellos derogados: 59 a 71) y 6 nuevos (78-A a 78-F); 242 artículos, 217 vigentes | Reforma DOF 2026-11-13, en vigor el 2027-01-01 |
+| LIF | Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2027, completa (34 artículos) | DOF 2026-11-13 |
+| Las demás (16) | Sin cambios respecto de 2026 | |
+
+**2026** (texto descargado el 2026-11-02, salvo lo que se indica abajo):
 
 | Sigla | Ordenamiento | Artículos | Vigentes | Derogados | Última reforma DOF (según la Cámara) |
 |---|---|---|---|---|---|
@@ -63,11 +73,11 @@ Año de vigencia 2026 (texto vigente al 2026-11-02, descargado ese día):
 | LSAR | Ley de los Sistemas de Ahorro para el Retiro | 148 | 145 | 3 | 2025-11-14 |
 | RLSAR | Reglamento de la Ley de los Sistemas de Ahorro para el Retiro | 162 | 162 | 0 | 2024-09-27 |
 
-LFDC, LCF y LOPDC se descargaron el 2026-11-07; LIEPS y LIF el 2026-11-11. La LIF es una ley anual: solo rige en 2026 y la de 2027 tendrá su propia carpeta y no hereda de la de 2026 (ver [docs/criterio-anios.md](docs/criterio-anios.md)). El artículo 26-LL de la LIEPS (derogado) no tiene archivo propio, lleva su línea al final del 26-L. Las fórmulas de distribución de la LCF vienen en el PDF como imagen o notación matemática; se transcribieron a LaTeX (`$...$` y `$$...$$`) para que las lean los asistentes, y esos artículos llevan una advertencia: ante la duda prevalece el PDF oficial.
+LFDC, LCF y LOPDC se descargaron el 2026-11-07; LIEPS y LIF el 2026-11-11. La LIF es una ley anual: la de 2027 tiene su propia carpeta y no hereda de la de 2026 (ver [docs/criterio-anios.md](docs/criterio-anios.md)). El artículo 26-LL de la LIEPS (derogado) no tiene archivo propio, lleva su línea al final del 26-L. Las fórmulas de distribución de la LCF vienen en el PDF como imagen o notación matemática; se transcribieron a LaTeX (`$...$` y `$$...$$`) para que las lean los asistentes, y esos artículos llevan una advertencia: ante la duda prevalece el PDF oficial.
 
 LINFONAVIT, LSAR, RLSAR y RIPAED se descargaron el 2026-11-19 para fundamentar las aportaciones al INFONAVIT (5% del salario, art. 29 de la LINFONAVIT y art. 23 del RIPAED), los descuentos de crédito y las cuotas de retiro, cesantía y vejez junto con la LSS y el RACERF. La Ley del INFONAVIT y la LSAR traen artículos "Bis 1" a "Bis 6" (`18-bis-1`, `51-bis-6`, `107-bis-1`; ver [docs/convencion-nombres.md](docs/convencion-nombres.md)). Las tablas de los transitorios del decreto de 16-12-2020 que la LSAR publica como imagen son las mismas de la LSS (mismo archivo) y reutilizan su transcripción. **El RIPAED no tiene texto vigente compilado en la Cámara** (solo el original del DOF 10-02-2012 y el decreto de reforma del DOF 28-09-2017, por separado): se consolida con las dos publicaciones del DOF, sin escribir texto a mano, y los artículos reformados llevan una advertencia (ver [docs/pipeline.md](docs/pipeline.md)).
 
-Además `proyectos/2027/`: seguimiento de la reforma fiscal 2027 (**no es ley vigente**).
+Además `proyectos/2027/`: seguimiento del trámite de la reforma fiscal 2027, ya publicada, con la iniciativa como antecedente (**la iniciativa no es ley**).
 
 ## Cómo está organizado
 
@@ -117,7 +127,7 @@ python3 scripts/buscar.py obtener LFT 61 --anio 2026
 python3 scripts/buscar.py buscar "recargos deducibles" --ley LISR
 python3 scripts/buscar.py buscar "retención 1.25%" --ley LISR --limite 5
 
-# qué hay en la base y estado de la reforma 2027
+# qué hay en la base y seguimiento de la reforma 2027
 python3 scripts/buscar.py listar
 python3 scripts/buscar.py estado
 
@@ -141,19 +151,19 @@ print(a["texto"])
 
 El contrato de las funciones está en [docs/arquitectura.md](docs/arquitectura.md).
 
-## Reglas de la Resolución Miscelánea Fiscal 2026
+## Reglas de la Resolución Miscelánea Fiscal (2026 y 2027)
 
-`rmf/2026/rmf/reglas/regla-2.7.1.1.md`: una regla por archivo (1,208 reglas), con título, ubicación (Título > Capítulo > Sección), página del PDF, el fundamento tal como lo imprime la RMF (`CFF 29, 29-A, RMF 2.7.1.32.`) y ese mismo fundamento ya separado por ley y por regla (`referencias_leyes`, `referencias_reglas`) para cruzarlo con los artículos de `leyes/`. Además `glosario.md`, `preambulo.md`, `transitorios.md` y `_indice.md`. Cómo se extrae y qué controles tiene: [docs/rmf.md](docs/rmf.md).
+`rmf/2026/rmf/reglas/regla-2.7.1.1.md`: una regla por archivo (1,208 reglas en 2026; 1,216 en `rmf/2027/rmf/`), con título, ubicación (Título > Capítulo > Sección), página del PDF, el fundamento tal como lo imprime la RMF (`CFF 29, 29-A, RMF 2.7.1.32.`) y ese mismo fundamento ya separado por ley y por regla (`referencias_leyes`, `referencias_reglas`) para cruzarlo con los artículos de `leyes/`. Además `glosario.md`, `preambulo.md`, `transitorios.md` y `_indice.md`. Cómo se extrae y qué controles tiene: [docs/rmf.md](docs/rmf.md).
 
-**Estado, con cuidado:** es el texto de la RMF para 2026 publicado en el DOF el 28-12-2025. **Todavía no trae aplicadas** las resoluciones de modificación (09-07, 01-10 y 02-10-2026): una regla modificada o derogada después sigue apareciendo aquí con su texto original. El servidor MCP las sirve con `obtener_regla`, y cada respuesta repite esta advertencia.
+**Estado, con cuidado:** es el texto original de cada RMF: la de 2026 (DOF 28-12-2025) y la de 2027 (DOF 29-12-2026). La de 2026 **no trae aplicadas** sus resoluciones de modificación (09-07, 01-10, 02-10 y 30-10-2026): una regla modificada o derogada después sigue apareciendo aquí con su texto original. El servidor MCP las sirve con `obtener_regla`, y cada respuesta repite esta advertencia.
 
 ## Temas: lo que una materia toca en todas las leyes
 
-`temas.json` es un vocabulario controlado (hidrocarburos, CFDI, subcontratación, cuotas del IMSS, donatarias, PTU...) y `temas/2026/` el índice que resulta de aplicarlo a **todos** los artículos de `leyes/` y las reglas de `rmf/`: `temas/2026/hidrocarburos.md` lista, de lo más central a lo más tangencial, qué artículos y reglas de cualquier ley tocan ese tema. Desde el asistente: herramienta `temas`.
+`temas.json` es un vocabulario controlado (hidrocarburos, CFDI, subcontratación, cuotas del IMSS, donatarias, PTU...) y `temas/<año>/` el índice que resulta de aplicarlo a **todos** los artículos de `leyes/` y las reglas de `rmf/`: `temas/2026/hidrocarburos.md` lista, de lo más central a lo más tangencial, qué artículos y reglas de cualquier ley tocan ese tema. Desde el asistente: herramienta `temas`.
 
 No es semántico ni lo asigna un modelo: cada tema es una lista de palabras en el idioma de la ley y un documento lo recibe si la palabra está en su encabezado, se repite en el texto o lo cita el fundamento de la regla. El mismo vocabulario sobre los mismos textos da siempre el mismo índice. **Es obligatorio:** al agregar o actualizar cualquier ordenamiento se corre `python3 scripts/etiquetar.py` y el CI falla si `temas/` no está al día. Reglas, límites y cómo agregar un tema: [docs/temas.md](docs/temas.md).
 
-## Anexo 8 de la RMF 2026 (tarifas de ISR)
+## Anexo 8 de la RMF (tarifas de ISR, 2026 y 2027)
 
 `rmf/2026/anexo-8/` trae las tarifas del Anexo 8 de la Resolución Miscelánea Fiscal para 2026 (DOF 2025-12-28, firmado 2025-12-17): 31 tarifas, una por archivo, copiadas del PDF del SAT y verificadas con aritmética. Las tarifas de los arts. 96 y 152 de la LISR son las **de la ley**; para 2026 se aplican las del anexo (mensual 2026: `B-V-tarifa-mensual-2026.md`; anual 2026: `C-II-tarifa-anual-2026.md`). Los arts. 96 y 152 de `leyes/` traen un aviso que lo dice.
 
@@ -163,9 +173,11 @@ python3 scripts/buscar.py obtener-anexo 8 B-V        # tarifa mensual 2026
 python3 scripts/buscar.py obtener-anexo 8 C-II --json
 ```
 
-Detalle y verificación: [docs/anexo-8.md](docs/anexo-8.md).
+`rmf/2027/anexo-8/` trae las 31 tarifas de 2027 (DOF 2026-12-29). La mensual y la anual de 2027 son iguales a las de 2026. Detalle y verificación: [docs/anexo-8.md](docs/anexo-8.md).
 
-**Subsidio para el empleo 2026:** no es tarifa (desde 2024 es un porcentaje de la UMA mensual con tope de ingresos). Los decretos del DOF (01-05-2024 y reformas), el valor de la UMA 2025 y 2026 que publica el INEGI y un texto consolidado están en `decretos/2026/spe/`; herramienta `obtener_subsidio_empleo`, en terminal `npx leyes-mx subsidio`. Detalle, cifras y qué no está verificado: [docs/spe.md](docs/spe.md).
+**Subsidio para el empleo:** no es tarifa (desde 2024 es un porcentaje de la UMA mensual con tope de ingresos). Los decretos del DOF (01-05-2024 y reformas), el valor de la UMA que publica el INEGI y un texto consolidado están en `decretos/2026/spe/` y `decretos/2027/spe/` (de febrero a diciembre de 2027 el importe queda pendiente hasta que el INEGI publique la UMA 2027); herramienta `obtener_subsidio_empleo`, en terminal `npx leyes-mx subsidio`. Detalle, cifras y qué no está verificado: [docs/spe.md](docs/spe.md).
+
+**Indicadores:** salario mínimo 2026 y 2027 (general, frontera norte y 61 oficios), UMA e INPC mensual desde enero de 1969 están en `indicadores/`; herramienta `obtener_indicador`, en terminal `npx leyes-mx indicador`. Fuentes y cómo se actualizan: [docs/indicadores.md](docs/indicadores.md).
 
 ## Conectarlo a un asistente
 
@@ -183,7 +195,7 @@ Funciona igual con un agente que ejecuta comandos (Claude Code, Codex), con un R
 - `leyes/` contiene **solo** texto vigente (o derogado). Lo verifica `scripts/validar.py` y el CI.
 - `proyectos/` contiene propuestas con `estatus: "proyecto"` y `estado_proyecto` (iniciativa, aprobado_camara, aprobado_senado, publicado_dof), con una nota visible de que no es ley.
 - El buscador **excluye los proyectos por defecto**; con `--incluir-proyectos` los incluye marcados.
-- **La reforma fiscal 2027 no es ley hasta que se publique en el DOF.** Estado al 2026-11-02 y fuentes en [proyectos/2027/README.md](proyectos/2027/README.md). La reforma de la jornada laboral de 40 horas, en cambio, ya está publicada (DOF 2026-05-01) y es gradual; los artículos afectados de la LFT traen una advertencia.
+- **La reforma fiscal 2027 se publicó en el DOF el 2026-11-13 y rige desde el 2027-01-01**; está en `leyes/2027/`. Trámite y fuentes en [proyectos/2027/README.md](proyectos/2027/README.md). La reforma de la jornada laboral de 40 horas, en cambio, ya está publicada (DOF 2026-05-01) y es gradual; los artículos afectados de la LFT traen una advertencia.
 - Cuando algo se publique en el DOF, [docs/publicar-reforma.md](docs/publicar-reforma.md) describe cómo promoverlo como una capa de `leyes/<año>/` (solo lo que cambia).
 
 ## Cómo se actualiza
@@ -203,12 +215,12 @@ python3 -I tests/test_ids.py
 ## Limitaciones
 
 - Los textos son tan buenos como el PDF de la Cámara y la extracción. Las tablas que el PDF publica como TEXTO se conservan como bloque de texto; las que publica como IMAGEN (hoy solo en la LISR: tarifa mensual del art. 96, tarifa anual del art. 152 y dos tablas de un transitorio) no las ve la extracción, así que se transcriben aparte en `tablas/<año>/<LEY>/tablas.json`, se verifican con aritmética (rangos contiguos y cuota fija recalculada) y conservan la imagen original. `python3 scripts/detectar_imagenes.py` avisa si aparece otra imagen sin cubrir. Las dos tablas del transitorio (deducción de inversiones 2016 y 2017) solo tienen la imagen, sin transcribir.
-- Las tarifas de los arts. 96 y 152 de `leyes/` son las de la ley. Cada año se actualizan por inflación y se publican en el Anexo 8 de la RMF (art. 152, último párrafo). El Anexo 8 de la RMF 2026 sí está en el repo (`rmf/2026/anexo-8/`, ver sección "Anexo 8 de la RMF"): para calcular retenciones o el anual 2026 se usa esa tarifa. Los demás anexos no están; las reglas de la RMF están en `rmf/2026/rmf/` (ver abajo), sin las modificaciones posteriores.
+- Las tarifas de los arts. 96 y 152 de `leyes/` son las de la ley. Cada año se actualizan por inflación y se publican en el Anexo 8 de la RMF (art. 152, último párrafo). El Anexo 8 sí está en el repo (`rmf/<año>/anexo-8/`, ver sección "Anexo 8 de la RMF"): para calcular retenciones o el anual se usa esa tarifa. Los demás anexos no están; las reglas de la RMF están en `rmf/<año>/rmf/`, sin las modificaciones posteriores.
 - La Cámara puede tardar en reflejar una reforma; la fecha "última reforma" es la que imprime su PDF, no una verificación contra el DOF.
-- Los reglamentos son los que publica la Cámara en su sitio (RLISR con última reforma de 2016, RLIVA de 2014, RCFF de 2014, RACERF de 2005, RLSAR de 2024); verificar si existen versiones posteriores en el DOF. El RIPAED se consolida desde el DOF (original 2012 y reforma 2017) porque la Cámara no publica su texto compilado. Las reglas de la RMF 2026 están en `rmf/2026/rmf/` en su texto original (sin las resoluciones de modificación) y sus anexos, salvo el Anexo 8, **no** están en la base.
+- Los reglamentos son los que publica la Cámara en su sitio (RLISR con última reforma de 2016, RLIVA de 2014, RCFF de 2014, RACERF de 2005, RLSAR de 2024); verificar si existen versiones posteriores en el DOF. El RIPAED se consolida desde el DOF (original 2012 y reforma 2017) porque la Cámara no publica su texto compilado. Las reglas de la RMF están en `rmf/<año>/rmf/` en su texto original (sin las resoluciones de modificación) y sus anexos, salvo el Anexo 8, **no** están en la base.
 - El artículo 513 de la LFT (tabla de enfermedades) es un archivo de ~360 mil caracteres.
 - Búsqueda léxica (no semántica). El paquete npm la complementa con un glosario de sinónimos contables ([docs/glosario.md](docs/glosario.md)); el motor de Python (`scripts/buscar.py`) no lo usa. Para un artículo conocido usar `obtener`.
-- Los dictámenes y minutas de la reforma 2027 están escaneados; los archivos por artículo de `proyectos/2027/` reflejan la iniciativa, no el texto final del trámite. Detalle en su README.
+- Los dictámenes y minutas de la reforma 2027 están escaneados; los archivos por artículo de `proyectos/2027/historico/` reflejan la iniciativa, no el texto final del trámite. Detalle en su README.
 
 ## Contribuir
 
@@ -221,7 +233,7 @@ Ver [CONTRIBUTING.md](CONTRIBUTING.md). Resumen: el texto legal siempre sale del
 - Jurisprudencia y criterios.
 - API HTTP o servidor MCP hospedado sobre las mismas funciones (habilitaría Claude web y ChatGPT web, que solo conectan servidores remotos; ver [docs/clientes.md](docs/clientes.md)). El servidor MCP local ya existe: ver [docs/npx.md](docs/npx.md).
 - Extensión de escritorio `.mcpb` para Claude Desktop (instalación de un clic, sin Node): viabilidad en [docs/clientes.md](docs/clientes.md).
-- Año 2027 cuando se publique la reforma.
+- UMA 2027 y resoluciones de modificación de la RMF.
 
 ## Licencia
 

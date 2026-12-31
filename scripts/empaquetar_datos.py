@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Empaqueta los datos (leyes/, proyectos/ sin PDF, tablas/, rmf/, decretos/, fuentes.json y glosario.json) para el Release de datos.
+"""Empaqueta los datos (leyes/, proyectos/ sin PDF, tablas/, rmf/, decretos/, indicadores/, fuentes.json y glosario.json) para el Release de datos.
 
 Genera en --salida:
   leyes-mx-datos.tar.gz   tarball determinista (mismo contenido -> mismos bytes -> mismo sha256)
@@ -38,7 +38,7 @@ def sha256_bytes(b):
 
 def archivos_a_empaquetar(raiz):
     res = []
-    for base in ("leyes", "proyectos", "tablas", "rmf", "temas", "decretos"):
+    for base in ("leyes", "proyectos", "tablas", "rmf", "temas", "decretos", "indicadores"):
         if not (raiz / base).is_dir():
             continue
         for p in sorted((raiz / base).rglob("*")):
@@ -109,6 +109,20 @@ def materializar_capa(raiz, anio, sigla):
     return res
 
 
+def add_legacy_spe_keys(raw):
+    """decretos/<año>/spe/_meta.json with the fixed 2026 keys that npm clients up to 0.5.0 read whatever the year. A pending amount
+    travels as "pendiente" so those clients cannot show it as $0.00."""
+    meta = json.loads(raw)
+    year = meta["vigencia_anio"]
+    derived = meta["calculo_derivado"]
+    if year != 2026:
+        meta["parametros_2026"] = meta[f"parametros_{year}"]
+        for part in ("enero", "febrero_a_diciembre"):
+            derived[f"{part}_2026"] = {k: "pendiente" if v is None else v for k, v in derived[f"{part}_{year}"].items()}
+        meta["claves_de_compatibilidad"] = f"las claves terminadas en _2026 repiten las de {year} para clientes npm 0.5.0 y anteriores"
+    return (json.dumps(meta, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
 def resumen_leyes(raiz):
     leyes = []
     for meta in sorted((raiz / "leyes").glob("*/*/_meta.json")):
@@ -167,6 +181,9 @@ def construir(raiz, salida, version, fecha, materializar=True):
     salida.mkdir(parents=True, exist_ok=True)
     rels = archivos_a_empaquetar(raiz)
     contenidos = {r: (raiz / r).read_bytes() for r in rels}
+    for r in contenidos:
+        if re.fullmatch(r"decretos/\d+/spe/_meta\.json", r):
+            contenidos[r] = add_legacy_spe_keys(contenidos[r])
     capas = _capas_con_herencia(raiz)
     if materializar:
         for anio, sigla in capas:

@@ -4,7 +4,7 @@
 Además compara el PDF del Anexo 8 de la RMF (rmf/<año>/anexo-8/) por sha256 y tamaño y avisa si cambia (el SAT
 publica modificaciones de anexos durante el año); eso nunca se regenera solo.
 Para cada ley de fuentes.json baja el PDF a un directorio temporal, compara "Última Reforma DOF" y sha256 con el
-_meta.json guardado del año vigente, y reporta. Con --aplicar regenera el árbol afectado (solo si pasa la validación).
+_meta.json de la capa más reciente de cada ley (o la del --anio pedido), y reporta. Con --aplicar regenera el árbol afectado (solo si pasa la validación).
 
 Códigos de salida (para cron en un servidor):
   0 = sin cambios        1 = hay cambios (o reforma publicada)        2 = error de descarga o de validación
@@ -56,7 +56,7 @@ def diff_arbol(viejo, nuevo):
 
 def revisar(args):
     cfg = pipeline.cargar_config()
-    anio = args.anio or cfg["anio_vigencia_actual"]
+    anio_informe = args.anio or max(versiones.anios(RAIZ), default=cfg["anio_vigencia_actual"])
     vigiladas = set()
     est = RAIZ / "proyectos" / "2027" / "estado.json"
     if est.exists():
@@ -67,7 +67,11 @@ def revisar(args):
     try:
         for ley in leyes:
             sigla = ley["sigla"].upper()
-            capa = versiones.capa(RAIZ, sigla, anio)
+            # el PDF de la Cámara es siempre el texto más nuevo: se compara contra la última capa de la ley, no contra la base
+            ultimas = versiones.capas(RAIZ, sigla)
+            capa = versiones.capa(RAIZ, sigla, args.anio) if args.anio else (ultimas[-1] if ultimas else None)
+            anio = capa.anio if capa else (args.anio or cfg["anio_vigencia_actual"])
+            ley = pipeline.ley_en_anio(ley, anio)
             if capa is None:
                 informe.append({"sigla": sigla, "estado": "sin_datos_previos", "detalle": f"no existe leyes/{anio}/{sigla}"})
                 continue
@@ -123,7 +127,7 @@ def revisar(args):
             informe.append(fila)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return anio, informe, errores
+    return anio_informe, informe, errores
 
 
 def revisar_anexos(args):
@@ -141,7 +145,7 @@ def revisar_anexos(args):
             pdf = tmp / f"{anio}.pdf"
             try:
                 if args.offline:
-                    shutil.copy(RAIZ / "fuentes" / str(anio) / anexos.NOMBRE_PDF, pdf)
+                    shutil.copy(RAIZ / "fuentes" / str(anio) / anexos.nombre_pdf(anio), pdf)
                 else:
                     pipeline.descargar(meta["fuente_url"], pdf)
             except Exception as ex:  # noqa: BLE001

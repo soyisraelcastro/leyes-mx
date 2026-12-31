@@ -20,7 +20,7 @@ ${PAGINAS.map((p) => `- [${p.titulo}](${u(p.ruta)}): ${p.que}`).join("\n")}
 ## Qué incluye (vigencia ${anios.join(", ")}, ${total.toLocaleString("es-MX")} artículos)
 
 ${lista.map((l) => `- ${l.sigla}: ${NOMBRES[l.sigla] ?? l.nombre}, ${l.articulos.toLocaleString("es-MX")} artículos, última reforma DOF ${l.reforma}`).join("\n")}
-${anexo ? `- Anexo 8 de la RMF ${anexo.anio}: ${anexo.tarifas} tarifas de ISR (pagos provisionales, retenciones y cálculo anual)\n` : ""}${ref ? `- Reforma ${ref.anio}: proyecto, no es ley vigente (estado al ${ref.actualizado}); va aparte y rotulado\n` : ""}
+${anexo ? `- Anexo 8 de la RMF ${anexo.anio}: ${anexo.tarifas} tarifas de ISR (pagos provisionales, retenciones y cálculo anual)\n` : ""}${ref ? `- Reforma ${ref.anio}: ${ref.esLey ? "ya es ley" : "proyecto, no es ley vigente"} (estado al ${ref.actualizado})\n` : ""}
 ## Código y datos
 
 - [Repositorio en GitHub](${ENLACES.REPO}): código, datos en Markdown (un archivo por artículo) y reglas para contribuir

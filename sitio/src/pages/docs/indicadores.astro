@@ -1,0 +1,30 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import Cmd from "../../components/Cmd.astro";
+import { indicators } from "../../lib/datos.mjs";
+const { wage, uma, inpc } = indicators();
+const money = (v) => "$" + Number(v).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
+const monthName = (p) => new Date(p + "-15T12:00:00").toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+---
+<Docs titulo="Salario mínimo, UMA e INPC" descripcion="El salario mínimo, la UMA y el INPC mensual que trae leyes-mx, con su fuente oficial y cómo consultarlos.">
+  <h1>Salario mínimo, UMA e INPC</h1>
+  <p class="bajada">Los valores que acompañan a la ley en el trabajo diario: cuotas, exenciones, topes y actualizaciones. Cada uno sale de su fuente oficial y dice desde cuándo rige.</p>
+  <h2>Salario mínimo {wage.year}</h2>
+  <ul>
+    <li>General: <strong>{money(wage.general.diario)}</strong> diarios ({money(wage.general.mensual)} al mes).</li>
+    <li>Zona Libre de la Frontera Norte: <strong>{money(wage.frontera_norte.diario)}</strong> diarios ({money(wage.frontera_norte.mensual)} al mes).</li>
+  </ul>
+  <p>La base trae también los {wage.profesionales.length} salarios mínimos profesionales. <a href={wage.fuente_url}>Resolución de la CONASAMI en el DOF</a>, {longDate(wage.publicado_dof)}.</p>
+  <h2>UMA {uma.year}</h2>
+  <p>Diaria {money(uma.diario)}, mensual {money(uma.mensual)}, anual {money(uma.anual)}. Rige del {longDate(uma.vigente_desde)} al {longDate(uma.vigente_hasta)}: en enero se usa la del año anterior. <a href={uma.fuente_url}>Nota del DOF</a>.</p>
+  <h2>INPC</h2>
+  <p>Serie mensual desde enero de 1969, base {inpc.base}. Estos son los últimos meses:</p>
+  <ul>
+    {inpc.months.map(([p, v]) => <li>{monthName(p)}: <strong>{v}</strong></li>)}
+  </ul>
+  <p class="peque">Fuentes: {inpc.sources.map((s, i) => <>{i > 0 && "; "}<a href={s.url}>{s.fuente}</a></>)}. El INEGI publica cada mes en los primeros diez días del siguiente.</p>
+  <h2>Consultarlos</h2>
+  <p>Tu asistente usa la herramienta <code>obtener_indicador</code> por sí solo cuando un cálculo los necesita. También desde la terminal:</p>
+  <Cmd cmd="npx leyes-mx indicador" etiqueta="el comando para ver los indicadores vigentes" />
+</Docs>

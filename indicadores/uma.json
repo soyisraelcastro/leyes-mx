@@ -1,0 +1,28 @@
+{
+ "id": "uma",
+ "nombre": "Unidad de Medida y Actualización (UMA)",
+ "publica": "INEGI",
+ "fecha_descarga": "2026-12-31",
+ "nota": "Cada valor rige del 1 de febrero al 31 de enero siguiente: en enero se usa la UMA del año anterior.",
+ "aviso": "Dato informativo copiado de la fuente oficial que se cita; la fuente oficial prevalece.",
+ "valores": {
+  "2025": {
+   "diario": "113.14",
+   "mensual": "3439.46",
+   "anual": "41273.52",
+   "vigente_desde": "2025-02-01",
+   "vigente_hasta": "2026-01-31",
+   "publicado_dof": "2025-01-10",
+   "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=5746930&fecha=10/01/2025"
+  },
+  "2026": {
+   "diario": "117.31",
+   "mensual": "3566.22",
+   "anual": "42794.64",
+   "vigente_desde": "2026-02-01",
+   "vigente_hasta": "2027-01-31",
+   "publicado_dof": "2026-01-09",
+   "fuente_url": "https://dof.gob.mx/nota_detalle.php?codigo=5778072&fecha=09/01/2026"
+  }
+ }
+}

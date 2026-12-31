@@ -20,6 +20,7 @@ import tempfile
 from collections import OrderedDict
 from pathlib import Path
 
+from . import tablas as _tables
 from .ids import normalizar_id
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -42,8 +43,8 @@ GAP_TABLA = 60
 MIN_FILAS_TABLA = 3
 
 RE_RUIDO = re.compile(
-    r"^\s*(DIARIO OFICIAL\s+(\(.*?\)\s+)?(Lunes|Martes|Mi[eé]rcoles|Jueves|Viernes|S[aá]bado|Domingo) \d+ de \w+ de \d{4}"
-    r"|(\(.*?\)\s+)?(Lunes|Martes|Mi[eé]rcoles|Jueves|Viernes|S[aá]bado|Domingo) \d+ de \w+ de \d{4}\s+DIARIO OFICIAL)\s*$"
+    r"^\s*((\(.*?\)\s+)?DIARIO OFICIAL\s+(\(.*?\)\s+)?(Lunes|Martes|Mi[eé]rcoles|Jueves|Viernes|S[aá]bado|Domingo) \d+ de \w+ de \d{4}"
+    r"|(\(.*?\)\s+)?(Lunes|Martes|Mi[eé]rcoles|Jueves|Viernes|S[aá]bado|Domingo) \d+ de \w+ de \d{4}\s+DIARIO OFICIAL(\s+\(.*?\))?)\s*$"
 )
 RE_ID = re.compile(r"^(\d{1,2}(?:\.\d{1,3}){1,4})\.?$")
 RE_ENC = re.compile(r"^(T[ií]tulo|Cap[ií]tulo|Secci[oó]n|Subsecci[oó]n)\s+(\d+(?:\.\d+)*)\.?\s*(.*)$")
@@ -444,8 +445,15 @@ def construir(pdf, anio, cfg, destino_raiz=None, fecha_descarga=None, escribir=T
         if dest.exists():
             shutil.rmtree(dest)
         (dest / "reglas").mkdir(parents=True)
+    # formulas printed as images: transcribed in tablas/<year>/RMF/tablas.json. Rules are renumbered every year, so no inheritance.
+    formula_data, formula_dir = _tables.cargar("RMF", anio)
+    if formula_dir.parent.name != str(anio):
+        formula_data = None
+    placed = []
     indice = []
     for r in reglas:
+        r["cuerpo"], formula_ids = _tables.aplicar_formulas(r["id"], r["cuerpo"], formula_data)
+        placed += formula_ids
         leyes, regs, parcial = parsear_fundamento(r["fundamento"])
         fm = OrderedDict(comunes)
         fm["regla"] = r["id"]
@@ -459,12 +467,17 @@ def construir(pdf, anio, cfg, destino_raiz=None, fecha_descarga=None, escribir=T
         fm["referencias_reglas"] = regs
         if parcial:
             fm["referencias_parcial"] = True
+        if formula_ids:
+            fm["formulas_latex"] = formula_ids
         md = front_matter(fm) + f"\n# Regla {r['id']}. {r['titulo']}\n\n{r['cuerpo']}\n"
         if r["fundamento"]:
             md += f"\n## Fundamento (cursiva del PDF)\n\n{r['fundamento']}\n"
         if escribir:
             (dest / "reglas" / nombre_archivo_regla(r["id"])).write_text(md, encoding="utf-8")
         indice.append((r["id"], r["titulo"], fm["estatus"], r["cuerpo"]))
+    missing = [f["id"] for f in (formula_data or {}).get("formulas", []) if f["id"] not in placed]
+    if missing:
+        raise ValueError(f"fórmulas de una regla que no existe en la RMF {anio}: {missing}")
     # glosario, preámbulo y transitorios finales
     def bloque(a, b, titulo):
         ls = lineas[a:b]

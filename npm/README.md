@@ -21,7 +21,7 @@ npx leyes-mx tarifa B-V                        # tarifa mensual de ISR del Anexo
 npx leyes-mx skill --zip                       # skill leyes-mx para cargar a mano en Claude Desktop (opcional)
 ```
 
-Requiere Node 20 o superior. Opciones de `instalar`: `--anio 2026` (año por defecto), `--instrucciones` (agrega un bloque a CLAUDE.md / AGENTS.md, con confirmación o `--si`), `--ruta-absoluta` (escribe la ruta completa de npx), `--sin-binario` (no usa `claude mcp add`), `--sin-datos`, `--sin-skill` (no copia la skill). `buscar` acepta `--sin-glosario`.
+Requiere Node 20 o superior. Opciones de `instalar`: `--anio 2026` (fija ese año por defecto; sin esto se usa el vigente cada día), `--instrucciones` (agrega un bloque a CLAUDE.md / AGENTS.md, con confirmación o `--si`), `--ruta-absoluta` (escribe la ruta completa de npx), `--sin-binario` (no usa `claude mcp add`), `--sin-datos`, `--sin-skill` (no copia la skill). `buscar` acepta `--sin-glosario`.
 
 ## Herramientas MCP
 
@@ -30,8 +30,9 @@ Requiere Node 20 o superior. Opciones de `instalar`: `--anio 2026` (año por def
 | `obtener_articulo(ley, articulo, anio?, pagina?)` | Texto íntegro con ley, artículo, año de vigencia, última reforma DOF, estatus y advertencias. |
 | `buscar(consulta, ley?, anio?, incluir_proyectos?, limite?, glosario?)` | Búsqueda por palabras clave, ampliada con un glosario de sinónimos contables (la respuesta dice qué agregó; `glosario=false` lo apaga). Por defecto excluye proyectos. |
 | `listar_leyes(anio?)` | Qué hay en la base. |
-| `estado_reforma(anio?)` | Seguimiento de la reforma en trámite y última reforma por ley. |
-| `obtener_subsidio_empleo(documento?, anio?)` | Subsidio para el empleo (decreto del DOF 01-05-2024 y reformas): tope de ingresos, porcentaje de la UMA, UMA 2025 y 2026 del INEGI y el texto de cada decreto; `documento` pide uno (`vigente-2026`, `modificacion-2025-12-31`...). En terminal: `npx leyes-mx subsidio`. |
+| `estado_reforma(anio?)` | Seguimiento de la última reforma fiscal (si ya es ley y desde cuándo) y última reforma por ley. |
+| `obtener_subsidio_empleo(documento?, anio?)` | Subsidio para el empleo (decreto del DOF 01-05-2024 y reformas): tope de ingresos, porcentaje de la UMA, UMA publicada por el INEGI y el texto de cada decreto, 2026 y 2027; `documento` pide uno (`vigente-2027`, `modificacion-2026-12-28`...). En terminal: `npx leyes-mx subsidio`. |
+| `obtener_indicador(indicador?, anio?, mes?)` | Salario mínimo general, de la frontera norte y profesional (CONASAMI), UMA e INPC mensual desde 1969 (INEGI). Sin parámetros, los vigentes hoy. En terminal: `npx leyes-mx indicador uma`. |
 | `obtener_transitorios(ley, anio?, pagina?)` | Transitorios por decreto. |
 | `obtener_tarifa(tarifa?, anio?)` | Tarifas de ISR vigentes del Anexo 8 de la RMF (mensual `B-V`, anual `C-II`, por 7/10/15 días, bimestrales...). Sin parámetro, las lista. Son las que se aplican en el ejercicio; las tablas de los arts. 96 y 152 de la LISR son las de la ley. |
 

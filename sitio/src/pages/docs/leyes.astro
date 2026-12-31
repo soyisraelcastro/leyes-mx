@@ -1,12 +1,12 @@
 ---
 import Docs from "../../layouts/Docs.astro";
-import { leyes } from "../../lib/datos.mjs";
+import { leyes, availableYears } from "../../lib/datos.mjs";
 const lista = leyes();
 const anios = [...new Set(lista.map((l) => l.anio))];
 ---
 <Docs titulo="Qué leyes y años incluye" descripcion="Ordenamientos incluidos en leyes-mx, año de vigencia, número de artículos y fecha de la última reforma.">
   <h1>Qué leyes y años incluye</h1>
-  <p class="bajada">Año de vigencia {anios.join(", ")}. La lista sale de los datos del repositorio en cada construcción del sitio.</p>
+  <p class="bajada">Año de vigencia {anios.join(", ")}. La base conserva también el texto de otros años ({availableYears().join(", ")}). La lista sale de los datos del repositorio en cada construcción del sitio.</p>
   <div class="tabla-envoltura">
     <table>
       <caption class="solo-lectores">Ordenamientos incluidos</caption>
@@ -25,5 +25,5 @@ const anios = [...new Set(lista.map((l) => l.anio))];
     </table>
   </div>
   <p class="peque">La fecha de última reforma es la que imprime el PDF de la Cámara de Diputados, no una verificación contra el DOF. Los reglamentos son los que publica la Cámara; revisa si existen versiones posteriores.</p>
-  <p>Además de estos ordenamientos, la base trae las <a href="/docs/tarifas">tarifas de ISR del Anexo 8 de la RMF</a>, el <a href="/docs/subsidio-empleo">subsidio para el empleo 2026</a> (decretos del DOF y UMA) y el seguimiento de la <a href="/docs/reforma-2027">reforma 2027</a>, que es un proyecto y no ley vigente.</p>
+  <p>Además de estos ordenamientos, la base trae las <a href="/docs/tarifas">tarifas de ISR del Anexo 8 de la RMF</a>, el <a href="/docs/subsidio-empleo">subsidio para el empleo</a> (decretos del DOF y UMA) y el seguimiento de la <a href="/docs/reforma-2027">reforma 2027</a>.</p>
 </Docs>

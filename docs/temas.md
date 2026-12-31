@@ -24,7 +24,7 @@ No hay etiquetas a mano ni asignadas por un modelo. El mismo `temas.json` sobre 
 
 ```
 temas.json                       vocabulario (a mano, es la única fuente)
-temas/2026/_indice.json         tema -> [ley, artículo o regla, puntaje, dónde]; cobertura por ordenamiento; hashes
+temas/<año>/_indice.json        tema -> [ley, artículo o regla, puntaje, dónde]; cobertura por ordenamiento; hashes
 temas/2026/_resumen.md          todos los temas, con conteos y cobertura
 temas/2026/<tema>.md            los documentos del tema, de mayor a menor puntaje, con enlace al archivo
 ```

@@ -60,7 +60,7 @@ def _validar_carpeta(raiz, anio, usar_pdf):
         elif t["filas"] != len(filas_por_id[t["id"]]):
             errores.append(f"{pref}: _meta dice {t['filas']} filas en {t['id']}")
     if usar_pdf:
-        pdf = Path(raiz) / "fuentes" / str(anio) / anexos.NOMBRE_PDF
+        pdf = Path(raiz) / "fuentes" / str(anio) / anexos.nombre_pdf(anio)
         if not pdf.exists():
             avisos.append(f"{pref}: sin PDF local para el cruce (fuentes/ está ignorado)")
         elif anexos.sha256_archivo(pdf) != meta.get("sha256_pdf"):
@@ -68,7 +68,7 @@ def _validar_carpeta(raiz, anio, usar_pdf):
         else:
             antes = len(errores)
             try:
-                datos = anexos.extraer_pdf(pdf)
+                datos = anexos.extraer_pdf(pdf, anio)
             except anexos.ErrorAnexo as ex:
                 errores.append(f"{pref}: la re-extracción del PDF falla: {ex}")
             else:
@@ -110,7 +110,7 @@ def _referencias_lisr(raiz):
                 errores.append(f"leyes/{anio}/LISR/art-{art}.md: falta el aviso visible del Anexo 8")
         meta = v.meta
         rutas_meta = {r for a in meta.get("advertencias", []) for r in a.get("rutas", [])}
-        if not (anexos.RUTA_MENSUAL in rutas_meta and anexos.RUTA_ANUAL in rutas_meta):
+        if not (set(anexos.rutas_lisr(anio)) <= rutas_meta):
             errores.append(f"leyes/{anio}/LISR/_meta.json: las advertencias no citan las rutas de la tarifa mensual y anual del Anexo 8")
         for t in (tablas_mod.cargar("LISR", anio, raiz)[0] or {}).get("tablas", []):
             if t.get("anexo_8") and not (raiz / t["anexo_8"]).is_file():

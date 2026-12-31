@@ -24,7 +24,7 @@ Si el PDF de la Cámara aún no refleja el decreto, esperar. No se arma el texto
 Si el decreto entra en vigor en `<año>` (p. ej. 2027) y `leyes/2026/` queda como está:
 
 ```bash
-# tablas transcritas: si no cambian, copiar tablas/2026/<SIGLA>/ a tablas/2027/<SIGLA>/ antes (si no, 96 y 152 de la LISR salen como "modificados")
+# tablas transcritas: si no cambian, no hay que copiar nada (se usan las del año anterior); si la reforma trae nuevas, crear tablas/2027/<SIGLA>/ antes
 python3 scripts/diferenciar.py LISR CFF LIVA LFT RLISR RLIVA RCFF ... --anio 2027 --vigente-desde 2027-01-01 \
     --decreto "DOF 2026-12-DD" --nota "Decreto por el que se reforman..." --fecha-dof 2026-12-DD --dry-run   # primero solo reporta
 python3 scripts/diferenciar.py ...  (lo mismo, sin --dry-run)

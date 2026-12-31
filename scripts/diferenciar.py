@@ -12,8 +12,8 @@ Uso:
   python3 scripts/diferenciar.py LISR CFF --anio 2027 --vigente-desde 2027-01-01 \
       --decreto "DOF 2026-12-DD" --nota "Decreto por el que se reforma..." [--hereda-de 2026] [--sin-descargar] [--dry-run]
 
-Las tablas transcritas (tablas/<año>/<SIGLA>/tablas.json) se leen del año nuevo: si el año nuevo no tiene la carpeta, hay que
-crearla (copiando la del año anterior si las tablas no cambiaron) antes de correr esto, o los arts. con tabla saldrán como modificados.
+Las tablas transcritas se leen de tablas/<año>/<SIGLA>/ y, si el año nuevo no tiene esa carpeta, de la del año anterior más reciente:
+solo hay que crearla cuando la reforma trae tablas nuevas o cambia las que había.
 """
 import argparse
 import sys
@@ -44,19 +44,11 @@ def main():
     codigo = 0
     for ley in leyes:
         sigla = ley["sigla"].upper()
-        if ley.get("consolidacion"):
-            print(f"{sigla}: ERROR se consolida desde el DOF (no hay PDF de la Cámara); agregar el decreto nuevo a "
-                  "'consolidacion.reformas' y a consolidacion/<SIGLA>.json y correr scripts/extraer.py (docs/pipeline.md)")
-            codigo = 1
-            continue
-        pdf = P.RAIZ / "fuentes" / str(a.anio) / f"{sigla}.pdf"
-        if not a.sin_descargar or not pdf.exists():
+        ley = P.ley_en_anio(ley, a.anio)
+        pdf = None if ley.get("consolidacion") else P.RAIZ / "fuentes" / str(a.anio) / f"{sigla}.pdf"  # un consolidado se arma del DOF
+        if pdf and (not a.sin_descargar or not pdf.exists()):
             print(f"descargando {ley['url']}")
             P.descargar(ley["url"], pdf)
-        previa = P.RAIZ / "tablas" / str(a.hereda_de or a.anio - 1) / sigla
-        if previa.is_dir() and not (P.RAIZ / "tablas" / str(a.anio) / sigla).is_dir():
-            print(f"{sigla}: AVISO falta tablas/{a.anio}/{sigla}/ (existe la del año anterior): los artículos con tablas transcritas saldrán como modificados "
-                  "mientras no se copie esa carpeta (o se transcriban las tablas nuevas)")
         try:
             completa = sigla in [s.upper() for s in a.completa] or bool(ley.get("anual"))
             r = diferenciar.generar(ley, pdf, a.anio, vigente_desde=desde, hereda_de=a.hereda_de, fuente=fuente or None, dry_run=a.dry_run, completa=completa)

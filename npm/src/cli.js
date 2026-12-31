@@ -1,4 +1,4 @@
-// Línea de comandos: instalar, actualizar, servir, estado, doctor, desinstalar, revertir, skill, obtener, tarifa, subsidio, buscar, listar, reforma.
+// Línea de comandos: instalar, actualizar, servir, estado, doctor, desinstalar, revertir, skill, obtener, tarifa, subsidio, indicador, buscar, listar, reforma.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Almacen, SinDatos, AVISO_GENERAL } from "./almacen.js";
 import { Indice, IndiceReglas, buscarTodo } from "./indice.js";
 import { Glosario } from "./glosario.js";
-import { citaArticulo, lineasAmpliacion, lineasReglas, noEncontrado, respuestaSubsidio, respuestaTarifa, respuestaTarifas } from "./respuestas.js";
+import { indicatorAnswer, indicatorListAnswer, citaArticulo, lineasAmpliacion, lineasReglas, noEncontrado, respuestaSubsidio, respuestaTarifa, respuestaTarifas } from "./respuestas.js";
 import { VERSION } from "./version.js";
 import * as clientes from "./clientes.js";
 import * as datos from "./datos.js";
@@ -19,7 +19,7 @@ const AYUDA = `leyes-mx ${VERSION}: leyes fiscales y laborales de México en loc
 Uso: npx leyes-mx <comando> [opciones]
 
 Instalación
-  instalar [--cliente claude-desktop|claude-code|codex|cursor|todos] [--dry-run] [--anio 2026]
+  instalar [--cliente claude-desktop|claude-code|codex|cursor|todos] [--dry-run] [--anio N]
            [--instrucciones] [--si] [--ruta-absoluta] [--sin-binario] [--sin-datos] [--sin-skill]
                          descarga los datos, registra el servidor MCP en tus clientes y, donde aplica, copia la skill
   actualizar [--forzar]  baja la última versión de los datos y del glosario (verifica sha256) y refresca la skill
@@ -37,10 +37,11 @@ Servidor
 Consulta directa (sin MCP)
   obtener LEY ARTICULO [--anio N] [--incluir-proyectos] [--json]
   tarifa [ID|APARTADO] [--anio N] [--json]   Tarifas de ISR del Anexo 8 de la RMF (sin argumento: las lista)
-  subsidio [DOCUMENTO] [--anio N] [--json]   Subsidio para el empleo (decreto del DOF y UMA); DOCUMENTO: vigente-2026, modificacion-2025-12-31...
+  subsidio [DOCUMENTO] [--anio N] [--json]   Subsidio para el empleo (decreto del DOF y UMA); DOCUMENTO: vigente-2027, modificacion-2026-12-28...
+  indicador [salario-minimo|uma|inpc] [--anio N] [--mes N] [--json]   Salario mínimo, UMA e INPC (sin argumento: los vigentes)
   buscar "texto" [--ley LEY|RMF] [--anio N] [--incluir-proyectos] [--limite N] [--sin-glosario] [--json]
   listar [--incluir-proyectos] [--json]
-  reforma [--anio N]     estado de la reforma en trámite (proyecto, no es ley vigente)
+  reforma [--anio N]     seguimiento de la última reforma fiscal (dice si ya es ley vigente)
 
 Variables: LEYES_MX_HOME (carpeta de datos), LEYES_MX_DATOS (usar una carpeta de datos, p. ej. este repo),
            LEYES_MX_MANIFEST (URL o ruta de otro manifest.json).
@@ -366,7 +367,7 @@ async function cmdDoctor() {
   out("\nServidor MCP");
   let servidorOk = false;
   if (d) {
-    try { const r = await autoprueba(); servidorOk = r.tools.length === 9 && r.ok; servidorOk ? ok(`initialize y tools/list correctos: ${r.tools.join(", ")}`) : fallo(`herramientas inesperadas: ${r.tools.join(", ")}`); }
+    try { const r = await autoprueba(); servidorOk = r.tools.length === 10 && r.ok; servidorOk ? ok(`initialize y tools/list correctos: ${r.tools.join(", ")}`) : fallo(`herramientas inesperadas: ${r.tools.join(", ")}`); }
     catch (e) { fallo(`el servidor no responde: ${e.message}`); }
   } else aviso("omitido (no hay datos)");
 
@@ -485,6 +486,18 @@ function cmdSubsidio({ pos, op }) {
   return 0;
 }
 
+function runIndicator({ pos, op }) {
+  const store = Almacen.abrir();
+  const year = entero(op, "anio") ?? null, month = entero(op, "mes") ?? null;
+  const list = store.listIndicators();
+  if (!list.length) { err(noEncontrado("los indicadores", "Estos datos no los traen: ejecuta npx leyes-mx actualizar.") + "\n"); return 1; }
+  if (!pos[1]) { out(op.json ? JSON.stringify(list, null, 2) : indicatorListAnswer(list)); return 0; }
+  const d = store.getIndicator(pos.slice(1).join(" "), { anio: year, mes: month });
+  if (!d?.encontrado) { err(noEncontrado(`el indicador ${[pos.slice(1).join(" "), year, month].filter(Boolean).join(" ")}`, d ? `La base trae de ${d.periodos_disponibles[0]} a ${d.periodos_disponibles[1]}.` : `Los que hay: ${list.map((x) => x.id).join(", ")}.`) + "\n"); return 1; }
+  out(op.json ? JSON.stringify(d, null, 2) : indicatorAnswer(d));
+  return 0;
+}
+
 function cmdListar({ op }) {
   const r = Almacen.abrir().listarLeyes({ incluirProyectos: !!op["incluir-proyectos"] });
   if (op.json) { out(JSON.stringify(r, null, 2)); return 0; }
@@ -512,6 +525,7 @@ export async function main(argv) {
       case "obtener": return await cmdObtener({ pos, op });
       case "tarifa": return cmdTarifa({ pos, op });
       case "subsidio": return cmdSubsidio({ pos, op });
+      case "indicador": return runIndicator({ pos, op });
       case "buscar": return await cmdBuscar({ pos, op });
       case "listar": return cmdListar({ op });
       case "reforma": out(JSON.stringify(Almacen.abrir().estadoReforma(entero(op, "anio") ?? null), null, 2)); return 0;

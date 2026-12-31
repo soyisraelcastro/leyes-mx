@@ -20,9 +20,10 @@ from leyes_mx import store  # noqa: E402
 from leyes_mx import anexos_validar  # noqa: E402
 from leyes_mx import rmf_validar  # noqa: E402
 from leyes_mx import spe as spe_mod  # noqa: E402
+from leyes_mx import indicators  # noqa: E402
 from leyes_mx import temas as temas_mod  # noqa: E402
 from leyes_mx import glosario as glosario_mod  # noqa: E402
-from leyes_mx import versiones, diferenciar  # noqa: E402
+from leyes_mx import versiones, diferenciar, pipeline  # noqa: E402
 from leyes_mx.ids import id_desde_archivo, clave_orden, partes_id, nombre_archivo, PALABRAS  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -60,6 +61,7 @@ def validar_ley(dirley, anio, esperado, usar_pdf):
         if not t.get("solo_imagen"):
             errores.extend(tablas_mod.verificar(t))
     errores.extend(tablas_mod.verificar_formulas(datos_t))
+    errores.extend(tablas_mod.verificar_filas_compartidas(datos_t))
     ids, cortos, sospechosos = [], [], []
     for p in sorted(dirley.glob("art-*.md")):
         id_ = id_desde_archivo(p.name)
@@ -152,7 +154,7 @@ def validar_ley(dirley, anio, esperado, usar_pdf):
                 # se declaran en fuentes.json, clave "cruce_encabezados_ajenos", con su explicación en "nota"
                 cfg_ley = next((l for l in json.loads((RAIZ / "fuentes.json").read_text(encoding="utf-8"))["leyes"]
                                 if l["sigla"].upper() == sigla.upper()), {})
-                n -= cfg_ley.get("cruce_encabezados_ajenos", 0)
+                n -= pipeline.ley_en_anio(cfg_ley, anio).get("cruce_encabezados_ajenos", 0)
                 if n != len(ids):
                     errores.append(f"cruce con extraccion sin -layout: {n} encabezados vs {len(ids)} archivos")
                 else:
@@ -271,7 +273,7 @@ def main():
     ap.add_argument("--pdf", action="store_true", help="cruce con extraccion independiente del PDF si existe en fuentes/")
     a = ap.parse_args()
     cfg = json.loads((RAIZ / "fuentes.json").read_text(encoding="utf-8"))
-    esperado = {l["sigla"].upper(): l.get("ultimo_articulo_esperado") for l in cfg["leyes"]}
+    fichas = {l["sigla"].upper(): l for l in cfg["leyes"]}
     informes = []
     for anio in store._anios(RAIZ):
         if a.anio and anio != a.anio:
@@ -286,7 +288,7 @@ def main():
         for sigla in versiones.siglas(RAIZ, anio):
             if not a.ley or sigla.upper() == a.ley.upper():
                 d = versiones.capa(RAIZ, sigla, anio).dir
-                r = validar_ley(d, anio, esperado.get(sigla.upper()), a.pdf)
+                r = validar_ley(d, anio, pipeline.ley_en_anio(fichas.get(sigla.upper(), {}), anio).get("ultimo_articulo_esperado"), a.pdf)
                 r["anio"] = anio
                 informes.append(r)
     perr = validar_proyectos()
@@ -295,10 +297,11 @@ def main():
     rerr, ravisos = ([], []) if a.ley else rmf_validar.validar(RAIZ, a.pdf)
     terr, tavisos = ([], []) if a.ley else temas_mod.validar(RAIZ, a.anio)
     serr, savisos = ([], []) if a.ley else spe_mod.validar(RAIZ)
-    total = sum(len(r["errores"]) for r in informes) + len(perr) + len(aerr) + len(gerr) + len(rerr) + len(terr) + len(serr)
+    ind_errors, ind_notices = ([], []) if a.ley else indicators.validate(RAIZ)
+    total = sum(len(r["errores"]) for r in informes) + len(perr) + len(aerr) + len(gerr) + len(rerr) + len(terr) + len(serr) + len(ind_errors)
     if a.json:
         print(json.dumps({"leyes": informes, "proyectos_errores": perr, "anexos_errores": aerr, "anexos_avisos": aavisos,
-                          "glosario_errores": gerr, "glosario_avisos": gavisos, "rmf_errores": rerr, "rmf_avisos": ravisos, "temas_errores": terr, "temas_avisos": tavisos, "spe_errores": serr, "spe_avisos": savisos, "errores": total}, ensure_ascii=False, indent=2))
+                          "glosario_errores": gerr, "glosario_avisos": gavisos, "rmf_errores": rerr, "rmf_avisos": ravisos, "temas_errores": terr, "temas_avisos": tavisos, "spe_errores": serr, "spe_avisos": savisos, "indicadores_errores": ind_errors, "indicadores_avisos": ind_notices, "errores": total}, ensure_ascii=False, indent=2))
     else:
         for r in informes:
             estado = "OK" if not r["errores"] else "ERRORES"
@@ -325,6 +328,10 @@ def main():
             print("   ERROR spe:", e)
         for w in savisos:
             print("   aviso spe:", w)
+        for e in ind_errors:
+            print("   ERROR indicadores:", e)
+        for w in ind_notices:
+            print("   indicadores:", w)
         for e in rerr:
             print("   ERROR rmf:", e)
         # los avisos de referencias a artículos inexistentes pueden ser muchos: se resumen

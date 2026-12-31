@@ -5,7 +5,7 @@ import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-from . import store, versiones
+from . import store, versiones, tablas
 from .ids import nombre_archivo
 
 REQ = ["ley", "nombre_ley", "vigencia_anio", "publicacion_dof", "fuente_url", "fecha_descarga", "regla", "titulo",
@@ -76,6 +76,14 @@ def validar(raiz, usar_pdf=False):
                             avisos.append(f"{etiqueta}/{p.name}: cita {sigla} {a}, que no existe en la base")
                     except Exception:
                         avisos.append(f"{etiqueta}/{p.name}: cita {sigla} {a}, con identificador no interpretable")
+        # transcribed formulas: well formed and present in their rule
+        formula_data, formula_dir = tablas.cargar("RMF", d.parent.name, raiz)
+        if formula_data and formula_dir.parent.name == d.parent.name:
+            errores.extend(f"{etiqueta}: {e}" for e in tablas.verificar_formulas(formula_data))
+            for f in formula_data["formulas"]:
+                rule = d / "reglas" / f"regla-{f['articulo']}.md"
+                if not rule.exists() or f["reemplazar"] not in rule.read_text(encoding="utf-8"):
+                    errores.append(f"{etiqueta}: la fórmula {f['id']} no está en su regla")
         # conteo y secuencia
         if len(ids) != meta["reglas_extraidas"]:
             errores.append(f"{etiqueta}: {len(ids)} archivos vs {meta['reglas_extraidas']} en _meta.json")

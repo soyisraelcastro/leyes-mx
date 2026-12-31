@@ -1,0 +1,64 @@
+{
+  "ley": "RMF",
+  "vigencia_anio": 2027,
+  "nota": "Fórmulas que la RMF imprime como imagen, transcritas a LaTeX a mano y cotejadas contra la página del PDF.",
+  "tablas": [],
+  "formulas": [
+    {
+      "id": "regla-3.7.1-i",
+      "articulo": "3.7.1",
+      "pagina_pdf": 391,
+      "buscar": "I. Determinación de la utilidad fiscal total.\n\nDonde:",
+      "reemplazar": "I. Determinación de la utilidad fiscal total.\n\n$$UFT = UFIPA + UFINPA$$\n\n$$UFIPA = \\left[(IPA - IEPA) - \\left[DAIPA \\cdot \\left(1 - \\frac{IEPA}{IT}\\right)\\right] - (PTU' + PF')\\right]$$\n\n$$UFINPA = \\left[INPA - \\left[DAINPA \\cdot \\left(1 - \\frac{IEPA}{IT}\\right)\\right] - (PTU'' + PF'')\\right]$$\n\n$$IT = IPA + INPA$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.1-ii",
+      "articulo": "3.7.1",
+      "pagina_pdf": 391,
+      "buscar": "II. Determinación del ISR reducido.\n\nDonde:",
+      "reemplazar": "II. Determinación del ISR reducido.\n\n$$IR = \\left\\{\\left[UFIPA \\cdot \\left(\\frac{IAR - IEPA}{IPA - IEPA}\\right)\\right] \\cdot TIPM\\right\\} \\cdot (1 - FRIPM)$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.1-iii",
+      "articulo": "3.7.1",
+      "pagina_pdf": 392,
+      "buscar": "III. Determinación del ISR no reducido.\n\nDonde:",
+      "reemplazar": "III. Determinación del ISR no reducido.\n\n$$INR = \\left[UFT - \\left[UFIPA \\cdot \\left(\\frac{IAR - IEPA}{IPA - IEPA}\\right)\\right]\\right] \\cdot TIPM$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.1-iv",
+      "articulo": "3.7.1",
+      "pagina_pdf": 392,
+      "buscar": "IV. Determinación del ISR a cargo.\n\nDonde:",
+      "reemplazar": "IV. Determinación del ISR a cargo.\n\n$$ICE = IR + INR$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.2-i",
+      "articulo": "3.7.2",
+      "pagina_pdf": 392,
+      "buscar": "I. Determinación de la utilidad fiscal total.\n\nDonde:",
+      "reemplazar": "I. Determinación de la utilidad fiscal total.\n\n$$UFT = UFIPA + UFINPA$$\n\n$$UFIPA = \\left[(IPA - IEPA) - \\left[DAIPA \\cdot \\left(1 - \\frac{IEPA}{IT}\\right)\\right] - (PTU' + PF')\\right]$$\n\n$$UFINPA = \\left[INPA - \\left[DAINPA \\cdot \\left(1 - \\frac{IEPA}{IT}\\right)\\right] - (PTU'' + PF'')\\right]$$\n\n$$IT = IPA + INPA$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.2-ii",
+      "articulo": "3.7.2",
+      "pagina_pdf": 393,
+      "buscar": "II. Determinación del ISR reducido.\n\nDonde:",
+      "reemplazar": "II. Determinación del ISR reducido.\n\n$$IR = \\left\\{\\left[UFIPA \\cdot \\left(\\frac{IAR - IEPA}{IPA - IEPA}\\right)\\right] \\cdot TIPM\\right\\} \\cdot (1 - FRIPM)$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.2-iii",
+      "articulo": "3.7.2",
+      "pagina_pdf": 393,
+      "buscar": "III. Determinación del ISR no reducido.\n\nDonde:",
+      "reemplazar": "III. Determinación del ISR no reducido.\n\n$$INR = \\left[UFT - \\left[UFIPA \\cdot \\left(\\frac{IAR - IEPA}{IPA - IEPA}\\right)\\right]\\right] \\cdot TIPM$$\n\nDonde:"
+    },
+    {
+      "id": "regla-3.7.2-iv",
+      "articulo": "3.7.2",
+      "pagina_pdf": 393,
+      "buscar": "IV. Determinación del ISR a cargo.\n\nDonde:",
+      "reemplazar": "IV. Determinación del ISR a cargo.\n\n$$ICE = IR + INR$$\n\nDonde:"
+    }
+  ]
+}

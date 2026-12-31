@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Extrae el Anexo 8 de la RMF para 2026 (tarifas de ISR) del PDF del DOF a rmf/2026/anexo-8/.
+"""Extrae el Anexo 8 de la RMF (tarifas de ISR) del PDF del DOF a rmf/<año>/anexo-8/.
 
 Pasos: descarga (si falta) -> pdftotext -layout -> quita encabezados del DOF -> parte por tarifa -> verifica
 (aritmética de cada tarifa, conteo de filas contra el texto crudo, cada cifra contra el texto sin -layout)
 -> escribe un .md por tarifa, _indice.md y _meta.json. Con cualquier discrepancia sale con código 1 y no escribe.
 
 Uso:
-  python3 scripts/extraer_anexo8.py                 # descarga a fuentes/2026/ si falta, verifica y escribe
-  python3 scripts/extraer_anexo8.py --verificar     # solo verifica y reporta, no escribe
-  python3 scripts/extraer_anexo8.py --pdf ruta.pdf  # usa un PDF local
+  python3 scripts/extraer_anexo8.py --anio 2027     # descarga a fuentes/2027/ si falta, verifica y escribe
+  python3 scripts/extraer_anexo8.py --anio 2027 --verificar     # solo verifica y reporta, no escribe
+  python3 scripts/extraer_anexo8.py --anio 2027 --pdf ruta.pdf  # usa un PDF local
   Opciones: --destino DIR  --fecha AAAA-MM-DD  --json
 """
 import argparse
@@ -56,18 +56,20 @@ def verificar(datos):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--anio", type=int, default=max(anexos.EDICIONES), help="año de vigencia (por omisión, la edición más reciente)")
     ap.add_argument("--pdf")
     ap.add_argument("--destino")
     ap.add_argument("--fecha")
     ap.add_argument("--verificar", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
-    pdf = Path(a.pdf) if a.pdf else RAIZ / "fuentes" / str(anexos.ANIO) / anexos.NOMBRE_PDF
+    pdf = Path(a.pdf) if a.pdf else RAIZ / "fuentes" / str(a.anio) / anexos.nombre_pdf(a.anio)
+    url = anexos.edicion(a.anio)["url"]
     if not pdf.exists():
-        print(f"descargando {anexos.FUENTE_URL}", file=sys.stderr)
-        pipeline.descargar(anexos.FUENTE_URL, pdf)
+        print(f"descargando {url}", file=sys.stderr)
+        pipeline.descargar(url, pdf)
     try:
-        datos = anexos.extraer_pdf(pdf)
+        datos = anexos.extraer_pdf(pdf, a.anio)
     except anexos.ErrorAnexo as ex:
         print(f"ERROR de extracción: {ex}", file=sys.stderr)
         return 1
@@ -84,8 +86,8 @@ def main():
         return 1
     if a.verificar:
         return 0
-    destino = Path(a.destino) if a.destino else anexos.carpeta(anexos.ANIO, RAIZ)
-    meta = anexos.escribir(datos, pdf, destino, a.fecha or date.today().isoformat())
+    destino = Path(a.destino) if a.destino else anexos.carpeta(a.anio, RAIZ)
+    meta = anexos.escribir(datos, pdf, destino, a.fecha or date.today().isoformat(), a.anio)
     print(f"escrito {destino} ({meta['tarifas']} tarifas, sha256 {meta['sha256_pdf'][:12]}...)")
     return 0
 

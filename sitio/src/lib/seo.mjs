@@ -1,6 +1,6 @@
 // Datos estructurados (JSON-LD) y textos para LLMs. Una sola fuente para Base.astro, /llms.txt y /llms-full.txt.
 // Las cifras se leen de los datos del repo en el build; aquí solo vive el copy que describe el proyecto.
-import { leyes, reforma, anexo8 } from "./datos.mjs";
+import { leyes, reforma, anexo8, availableYears } from "./datos.mjs";
 import { REPO, TODOCONTA, ABACUS, COMANDO } from "./constantes.mjs";
 import { RUTAS } from "./docs.mjs";
 
@@ -10,7 +10,7 @@ export const NOMBRES = {
   CFF: "Código Fiscal de la Federación", RCFF: "Reglamento del Código Fiscal de la Federación", LFT: "Ley Federal del Trabajo",
   LSS: "Ley del Seguro Social", RACERF: "Reglamento de la Ley del Seguro Social en Materia de Afiliación, Clasificación de Empresas, Recaudación y Fiscalización",
   LFDC: "Ley Federal de los Derechos del Contribuyente", LCF: "Ley de Coordinación Fiscal", LIEPS: "Ley del Impuesto Especial sobre Producción y Servicios",
-  LIF: "Ley de Ingresos de la Federación para el Ejercicio Fiscal de 2026",
+  LIF: "Ley de Ingresos de la Federación del ejercicio",
   LOPDC: "Ley Orgánica de la Procuraduría de la Defensa del Contribuyente",
   LINFONAVIT: "Ley del Instituto del Fondo Nacional de la Vivienda para los Trabajadores",
   RIPAED: "Reglamento de Inscripción, Pago de Aportaciones y Entero de Descuentos al Instituto del Fondo Nacional de la Vivienda para los Trabajadores",
@@ -30,7 +30,7 @@ export function cifras() {
   return {
     lista: orden,
     total: lista.reduce((n, l) => n + l.articulos, 0),
-    anios: [...new Set(lista.map((l) => l.anio))].sort(),
+    anios: availableYears(),
     anexo: anexo8(),
     ref: reforma(),
   };
@@ -92,8 +92,9 @@ export const PAGINAS = [
     "/docs/actualizar": "cómo traer una reforma nueva y cómo volver a la versión anterior",
     "/docs/leyes": "lista de ordenamientos con año de vigencia, número de artículos y fecha de última reforma en el DOF",
     "/docs/tarifas": "tarifas de ISR de los artículos 96 y 152 de la LISR y del Anexo 8 de la RMF",
-    "/docs/subsidio-empleo": "subsidio para el empleo 2026: decretos del DOF, tope de ingresos, porcentaje de la UMA y valores de la UMA",
-    "/docs/reforma-2027": "estado de la reforma fiscal 2027 (publicada en el DOF, no vigente antes de su entrada en vigor) y sus fechas",
+    "/docs/subsidio-empleo": "subsidio para el empleo: decretos del DOF, tope de ingresos, porcentaje de la UMA y valores de la UMA",
+    "/docs/indicadores": "salario mínimo, UMA e INPC: valores vigentes, fuente oficial y cómo consultarlos",
+    "/docs/reforma-2027": "reforma fiscal 2027: qué se publicó en el DOF, desde cuándo rige y sus fechas",
     "/docs/aviso": "fuente de los textos y límites de uso",
     "/docs/contribuir": "repositorio, origen de los datos y reglas para programadores",
   }[r.href] ?? r.nombre })),
@@ -104,11 +105,12 @@ export const HERRAMIENTAS = [
   ["buscar", "busca por tema en las leyes (con glosario de sinónimos contables) y devuelve fragmentos"],
   ["obtener_articulo", "texto íntegro de un artículo con vigencia, fecha de última reforma y advertencias"],
   ["obtener_tarifa", "tarifas de ISR del Anexo 8 de la RMF (mensual, anual, por periodos)"],
-  ["obtener_subsidio_empleo", "decretos del subsidio para el empleo (DOF), el tope y el porcentaje de la UMA de 2026 y la UMA vigente"],
-  ["estado_reforma", "estado de un proyecto de reforma; nunca lo presenta como ley vigente"],
+  ["obtener_subsidio_empleo", "decretos del subsidio para el empleo (DOF), el tope, el porcentaje de la UMA de cada año y la UMA publicada"],
+  ["obtener_indicador", "salario mínimo general, de la frontera norte y profesional, UMA e INPC mensual desde 1969"],
+  ["estado_reforma", "seguimiento de la reforma fiscal; un proyecto nunca se presenta como ley vigente"],
   ["listar_leyes", "ordenamientos y años disponibles"],
   ["obtener_transitorios", "artículos transitorios de una ley"],
-  ["obtener_regla", "regla de la Resolución Miscelánea Fiscal 2026 (texto original del DOF, sin resoluciones de modificación)"],
+  ["obtener_regla", "regla de la Resolución Miscelánea Fiscal, 2026 y 2027 (texto original del DOF, sin resoluciones de modificación)"],
   ["temas", "índice por materia: qué artículos y reglas de todos los ordenamientos tocan un tema"],
 ];
 

@@ -9,6 +9,7 @@ on:
       - "tablas/**"
       - "rmf/**"
       - "decretos/**"
+      - "indicadores/**"
       - "glosario.json"
       - "temas/**"
       - "temas.json"
