@@ -4,18 +4,18 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import * as z from "zod";
 import { Almacen, SinDatos } from "./almacen.js";
 import { Indice, IndiceReglas, buscarTodo } from "./indice.js";
-import { noEncontrado, respuestaArticulo, respuestaBusqueda, respuestaEstado, respuestaLeyes, respuestaRegla, respuestaSubsidio, respuestaTarifa, respuestaTarifas, respuestaTema, respuestaTemas, respuestaTransitorios } from "./respuestas.js";
+import { indicatorAnswer, indicatorListAnswer, noEncontrado, respuestaArticulo, respuestaBusqueda, respuestaEstado, respuestaLeyes, respuestaRegla, respuestaSubsidio, respuestaTarifa, respuestaTarifas, respuestaTema, respuestaTemas, respuestaTransitorios } from "./respuestas.js";
 import { VERSION } from "./version.js";
 
 const INSTRUCCIONES = [
-  "Leyes fiscales y laborales de México en el equipo del usuario: Ley del ISR (LISR), Ley del IVA (LIVA), Código Fiscal de la Federación (CFF), Ley Federal del Trabajo (LFT), Ley del Seguro Social (LSS), Ley Federal de los Derechos del Contribuyente (LFDC), Ley de Coordinación Fiscal (LCF), Ley Orgánica de la Procuraduría de la Defensa del Contribuyente (LOPDC), Ley del IEPS (LIEPS), Ley de Ingresos de la Federación 2026 (LIF), Ley del INFONAVIT (LINFONAVIT), Ley de los Sistemas de Ahorro para el Retiro (LSAR) y sus reglamentos (RLISR, RLIVA, RCFF, RACERF, RIPAED de inscripción, pago de aportaciones y entero de descuentos al INFONAVIT, RLSAR), más las tarifas de ISR del Anexo 8 de la RMF.",
+  "Leyes fiscales y laborales de México en el equipo del usuario: Ley del ISR (LISR), Ley del IVA (LIVA), Código Fiscal de la Federación (CFF), Ley Federal del Trabajo (LFT), Ley del Seguro Social (LSS), Ley Federal de los Derechos del Contribuyente (LFDC), Ley de Coordinación Fiscal (LCF), Ley Orgánica de la Procuraduría de la Defensa del Contribuyente (LOPDC), Ley del IEPS (LIEPS), Ley de Ingresos de la Federación (LIF, una por ejercicio), Ley del INFONAVIT (LINFONAVIT), Ley de los Sistemas de Ahorro para el Retiro (LSAR) y sus reglamentos (RLISR, RLIVA, RCFF, RACERF, RIPAED de inscripción, pago de aportaciones y entero de descuentos al INFONAVIT, RLSAR), más las tarifas de ISR del Anexo 8 de la RMF.",
   "REGLA: antes de responder cualquier consulta fiscal o laboral de México (ISR, IVA, deducciones, retenciones, CFDI, aguinaldo, PTU, vacaciones, despido, tarifas, infracciones, \"qué dice el artículo\", \"fundamento legal\") y antes de citar un artículo, consulta estas herramientas; no respondas de memoria ni busques en internet primero.",
   "Cómo: (1) para un artículo conocido usa obtener_articulo; (2) para un tema usa buscar, que es léxico y solo devuelve fragmentos, y reformula con las palabras de la ley (\"accesorios de las contribuciones\" y no \"actualizaciones\"; \"comprobante fiscal digital por Internet\" y no \"CFDI\"); (3) lee SIEMPRE el artículo completo con obtener_articulo antes de afirmar algo, porque un fragmento puede omitir la excepción o la fracción que cambia la respuesta; (4) cita.",
   "Cita siempre ley, artículo, fracción o párrafo (léelo del texto, no de memoria), año de vigencia y fecha de última reforma DOF que devuelve la herramienta. Un artículo derogado no aplica.",
   "Las tarifas de ISR (mensual, anual, por periodos) se obtienen con obtener_tarifa (Anexo 8 de la RMF), nunca de la tabla de los arts. 96 y 152 de la LISR ni de memoria: esas cifras se actualizan cada año.",
-  "Respeta las líneas ADVERTENCIA. Un proyecto de reforma (por ejemplo la de 2027) NO es ley vigente hasta su publicación en el DOF: no lo presentes como vigente y, si lo mencionas, dilo y da la fecha de estado_reforma.",
+  "Respeta las líneas ADVERTENCIA. La base trae un texto por año de vigencia (2026 y 2027): sin el parámetro anio responde el vigente hoy; para hechos de otro ejercicio pide ese anio y di cuál usaste. Un proyecto de reforma NO es ley vigente hasta su publicación en el DOF: no lo presentes como vigente y, si lo mencionas, dilo y da la fecha de estado_reforma.",
   "Si la herramienta no encuentra lo pedido, dilo con claridad (\"no verificado\") y PREGUNTA al usuario si desea que lo busques en internet. Nunca busques en internet por tu cuenta sin su permiso; si lo autoriza, usa solo fuentes oficiales (DOF, SAT, Cámara de Diputados) y aclara que ese dato no proviene de la base verificada.",
-  "Las reglas de la Resolución Miscelánea Fiscal 2026 se encuentran con buscar (salen en su propia lista; ley=\"RMF\" busca solo en ellas) y se leen con obtener_regla: es el texto original del DOF del 28-12-2025, SIN las resoluciones de modificación de 2026, y la herramienta lo advierte. El subsidio para el empleo (decreto del DOF 01-05-2024 y su reforma del 31-12-2025, con la UMA de 2025 y 2026 que publica el INEGI) se consulta con obtener_subsidio_empleo; no lo calcules de memoria. La base no incluye otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT, el valor de la UMA de otros años ni la jurisprudencia o los criterios del IMSS: de eso no hay dato local.",
+  "Las reglas de la Resolución Miscelánea Fiscal (2026 y 2027) se encuentran con buscar (salen en su propia lista; ley=\"RMF\" busca solo en ellas) y se leen con obtener_regla: es el texto original publicado en el DOF para cada año, SIN las resoluciones de modificación posteriores, y la herramienta lo advierte. La numeración cambia de un año a otro: no traslades un número de regla de 2026 a 2027 sin leerla. El subsidio para el empleo (decreto del DOF 01-05-2024 y su reforma vigente en cada año, con la UMA que publica el INEGI) se consulta con obtener_subsidio_empleo; no lo calcules de memoria. El salario mínimo (general, frontera norte y profesionales), la UMA y el INPC mensual desde 1969 se consultan con obtener_indicador, nunca de memoria. La base no incluye otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT, la UMA ni el salario mínimo de años que obtener_indicador no traiga, ni la jurisprudencia o los criterios del IMSS: de eso no hay dato local.",
 ].join(" ");
 
 /**
@@ -46,7 +46,7 @@ export function crearServidor(almacen = null) {
   const RO = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
 
   const leyDesc = "Sigla del ordenamiento, por ejemplo LISR, LIVA, CFF, LFT, LSS, LFDC, LCF, LOPDC, LIEPS, LIF, LINFONAVIT, LSAR, RLISR, RLIVA, RCFF, RACERF, RIPAED, RLSAR (sin distinguir mayúsculas)";
-  const anioDesc = "Año de vigencia (opcional). Por omisión, el vigente más reciente que tenga datos.";
+  const anioDesc = "Año de vigencia (opcional). Por omisión, el vigente hoy.";
 
   server.registerTool("obtener_articulo", {
     title: "Obtener artículo",
@@ -77,7 +77,7 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("buscar", {
     title: "Buscar en las leyes",
-    description: "Busca en las leyes fiscales y laborales de México y en las reglas de la RMF 2026 (miscelánea: facilidades, DIOT, RESICO, CFDI, quién queda relevado de una obligación) cuando el usuario pregunta por un tema y no da el artículo (ISR, IVA, deducciones, retenciones, CFDI o facturas, aguinaldo, PTU, vacaciones, despido, infracciones, plazos, \"fundamento legal de...\"). Úsala ANTES de responder cualquier consulta fiscal o laboral de México. Es una búsqueda por palabras de la ley (no entiende el sentido): reformula con los términos legales (\"accesorios de las contribuciones\", \"comprobante fiscal digital por Internet\", \"participación de los trabajadores en las utilidades\") o acota con el parámetro ley. Un glosario de sinónimos contables amplía la consulta y la respuesta declara qué agregó y qué artículos relacionó. Las reglas salen en su propia lista; ley=\"RMF\" busca solo en ellas. Devuelve fragmentos: NO cites a partir de ellos; pide el artículo completo con obtener_articulo o la regla con obtener_regla. Por omisión solo ley vigente; los proyectos de reforma nunca se incluyen salvo que se pida y salen marcados como NO vigentes. Si no hay resultados, el resultado dice NO VERIFICADO: pregunta al usuario si desea buscar en internet, no lo hagas por tu cuenta.",
+    description: "Busca en las leyes fiscales y laborales de México y en las reglas de la RMF (miscelánea: facilidades, DIOT, RESICO, CFDI, quién queda relevado de una obligación) cuando el usuario pregunta por un tema y no da el artículo (ISR, IVA, deducciones, retenciones, CFDI o facturas, aguinaldo, PTU, vacaciones, despido, infracciones, plazos, \"fundamento legal de...\"). Úsala ANTES de responder cualquier consulta fiscal o laboral de México. Es una búsqueda por palabras de la ley (no entiende el sentido): reformula con los términos legales (\"accesorios de las contribuciones\", \"comprobante fiscal digital por Internet\", \"participación de los trabajadores en las utilidades\") o acota con el parámetro ley. Un glosario de sinónimos contables amplía la consulta y la respuesta declara qué agregó y qué artículos relacionó. Las reglas salen en su propia lista; ley=\"RMF\" busca solo en ellas. Devuelve fragmentos: NO cites a partir de ellos; pide el artículo completo con obtener_articulo o la regla con obtener_regla. Por omisión solo ley vigente; los proyectos de reforma nunca se incluyen salvo que se pida y salen marcados como NO vigentes. Si no hay resultados, el resultado dice NO VERIFICADO: pregunta al usuario si desea buscar en internet, no lo hagas por tu cuenta.",
     inputSchema: {
       consulta: z.string().describe("Palabras clave, por ejemplo \"recargos deducibles\""),
       ley: z.string().optional().describe(leyDesc + "; RMF para buscar solo en las reglas de la miscelánea"),
@@ -109,7 +109,7 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("estado_reforma", {
     title: "Estado de la reforma",
-    description: "Estado del seguimiento de la reforma fiscal en trámite (por ejemplo 2027), con línea de tiempo y fuentes, y la última reforma DOF de cada ley en la base. Consúltalo antes de afirmar algo sobre una reforma futura: un proyecto no es ley hasta publicarse en el DOF.",
+    description: "Estado del seguimiento de la reforma fiscal más reciente (por ejemplo 2027), con línea de tiempo y fuentes, y la última reforma DOF de cada ley en la base. Consúltalo antes de afirmar algo sobre una reforma futura: un proyecto no es ley hasta publicarse en el DOF.",
     inputSchema: { anio: z.number().int().optional().describe("Año del proyecto de reforma (por omisión, el más reciente)") },
     annotations: RO,
   }, envolver(({ anio }) => {
@@ -121,10 +121,10 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("obtener_tarifa", {
     title: "Obtener tarifa de ISR (Anexo 8 de la RMF)",
-    description: "Tarifas de ISR del Anexo 8 de la Resolución Miscelánea Fiscal (tarifa mensual de retención de sueldos, tarifa anual de personas físicas, por 7/10/15 días, bimestrales, etc.), con límites, cuota fija y porcentaje. Úsala SIEMPRE para cualquier cálculo o cita de tarifa de ISR: son las cifras que se aplican en el ejercicio, no la tabla histórica de los arts. 96 y 152 de la LISR, y no se citan de memoria. Cita el apartado y la fecha de publicación en el DOF. Sin parámetro `tarifa` lista las disponibles. Ejemplos: B-V (mensual 2026), C-II (anual 2026).",
+    description: "Tarifas de ISR del Anexo 8 de la Resolución Miscelánea Fiscal (tarifa mensual de retención de sueldos, tarifa anual de personas físicas, por 7/10/15 días, bimestrales, etc.), con límites, cuota fija y porcentaje. Úsala SIEMPRE para cualquier cálculo o cita de tarifa de ISR: son las cifras que se aplican en el ejercicio, no la tabla histórica de los arts. 96 y 152 de la LISR, y no se citan de memoria. Cita el apartado y la fecha de publicación en el DOF. Sin parámetro `tarifa` lista las disponibles. Ejemplos: B-V (mensual), C-II (anual).",
     inputSchema: {
       tarifa: z.string().optional().describe("Id exacto o apartado, por ejemplo \"B-V\", \"C-II\", \"B-IV-15-dias\". Omitir para listar."),
-      anio: z.number().int().optional().describe("Año de vigencia del anexo (por omisión, el más reciente)"),
+      anio: z.number().int().optional().describe("Año de vigencia del anexo (por omisión, el vigente hoy)"),
     },
     annotations: RO,
   }, envolver(({ tarifa, anio }) => {
@@ -141,10 +141,10 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("obtener_subsidio_empleo", {
     title: "Obtener el subsidio para el empleo (decreto del DOF)",
-    description: "Subsidio para el empleo vigente en 2026: tope de ingresos mensuales, porcentaje de la UMA mensual (15.02%; 15.59% en enero de 2026), regla para periodos menores a un mes, valor de la UMA 2025 y 2026 (INEGI, DOF) y el texto de los decretos (01-05-2024, reformas del 31-12-2024 y 31-12-2025) y el texto consolidado. Úsala SIEMPRE para cualquier cálculo o cita del subsidio para el empleo: ya no es una tabla de montos variables ni está en el Anexo 8 ni en el art. 96 de la LISR. Cita el decreto y su fecha de publicación en el DOF. Los importes marcados como cálculo derivado no son texto del DOF. Sin parámetro `documento` da el resumen; con `documento` (por ejemplo \"vigente-2026\" o \"modificacion-2025-12-31\") devuelve también ese texto.",
+    description: "Subsidio para el empleo de cada año (2026 y 2027): tope de ingresos mensuales, porcentaje de la UMA mensual (enero lleva uno distinto), regla para periodos menores a un mes, valor de la UMA (INEGI, DOF), el texto de los decretos (01-05-2024 y sus reformas) y el texto consolidado. Si el INEGI aún no publica la UMA del año, el importe de febrero a diciembre sale como pendiente: no lo estimes. Úsala SIEMPRE para cualquier cálculo o cita del subsidio para el empleo: ya no es una tabla de montos variables ni está en el Anexo 8 ni en el art. 96 de la LISR. Cita el decreto y su fecha de publicación en el DOF. Los importes marcados como cálculo derivado no son texto del DOF. Sin parámetro `documento` da el resumen; con `documento` (por ejemplo \"vigente-2027\" con anio 2027) devuelve también ese texto.",
     inputSchema: {
-      documento: z.string().optional().describe("Id del documento: vigente-2026, decreto-2024-05-01, modificacion-2024-12-31, modificacion-2025-12-31, uma-2025 o uma-2026. Omitir para el resumen."),
-      anio: z.number().int().optional().describe("Año de vigencia (por omisión, el más reciente)"),
+      documento: z.string().optional().describe("Id del documento, por ejemplo decreto-2024-05-01, modificacion-2026-12-28, uma-2026 o vigente-2027 (los de cada año salen en el resumen). Omitir para el resumen."),
+      anio: z.number().int().optional().describe("Año de vigencia (por omisión, el vigente hoy)"),
     },
     annotations: RO,
   }, envolver(({ documento, anio }) => {
@@ -153,6 +153,27 @@ export function crearServidor(almacen = null) {
     if (!f) return texto(noEncontrado(documento ? `el documento ${documento} del subsidio para el empleo` : "el subsidio para el empleo",
       documento ? "Los ids válidos salen de llamar la herramienta sin `documento`." : "Estos datos no lo traen: ejecuta npx leyes-mx actualizar."), { structuredContent: { encontrado: false } });
     return texto(respuestaSubsidio(f), { structuredContent: { encontrado: true, anio: f.anio, parametros: f.parametros, uma: f.uma, documento: f.texto_documento?.id ?? null } });
+  }));
+
+  server.registerTool("obtener_indicador", {
+    title: "Obtener salario mínimo, UMA o INPC",
+    description: "Indicadores que usa el contador, copiados de su fuente oficial: salario mínimo general, de la frontera norte y de los 61 oficios profesionales (CONASAMI, DOF); UMA diaria, mensual y anual (INEGI, DOF), e Índice Nacional de Precios al Consumidor (INPC) mensual desde enero de 1969 (INEGI, base segunda quincena de julio de 2018 = 100) para actualizaciones y ajustes por inflación. Úsala SIEMPRE que un cálculo o una respuesta necesite uno de estos valores (cuotas, exenciones en UMA, topes, finiquitos, factor de actualización del art. 17-A del CFF): no los recites de memoria. Sin parámetros los lista con su valor vigente hoy. OJO: la UMA cambia el 1 de febrero (en enero rige la del año anterior) y el salario mínimo el 1 de enero. Si el periodo pedido no está, lo dice: no lo estimes.",
+    inputSchema: {
+      indicador: z.string().optional().describe("\"salario-minimo\", \"uma\" o \"inpc\". Omitir para listarlos con su valor vigente."),
+      anio: z.number().int().optional().describe("Año del valor. En la UMA es el año en que se publicó (la 2026 rige del 01-02-2026 al 31-01-2027). Por omisión, el vigente hoy; en el INPC, los últimos 13 meses."),
+      mes: z.number().int().min(1).max(12).optional().describe("Mes (1 a 12), solo para el INPC y junto con anio"),
+    },
+    annotations: RO,
+  }, envolver(({ indicador, anio, mes }) => {
+    const store = obtenerAlmacen();
+    const list = store.listIndicators();
+    if (!list.length) return texto(noEncontrado("los indicadores", "Estos datos no los traen: ejecuta npx leyes-mx actualizar."), { structuredContent: { encontrado: false } });
+    if (!indicador) return texto(indicatorListAnswer(list), { structuredContent: { indicadores: list } });
+    const d = store.getIndicator(indicador, { anio: anio ?? null, mes: mes ?? null });
+    if (!d) return texto(noEncontrado(`el indicador ${JSON.stringify(indicador)}`, `Los que hay: ${list.map((x) => x.id).join(", ")}.`), { structuredContent: { encontrado: false } });
+    if (!d.encontrado) return texto(noEncontrado(`${d.nombre} de ${[anio, mes].filter(Boolean).join("-")}`, `La base trae de ${d.periodos_disponibles[0]} a ${d.periodos_disponibles[1]}. Si ya se publicó, ejecuta npx leyes-mx actualizar; no lo estimes.`),
+      { structuredContent: { encontrado: false, periodos_disponibles: d.periodos_disponibles } });
+    return texto(indicatorAnswer(d), { structuredContent: { encontrado: true, id: d.id, valores: d.valores, periodos_disponibles: d.periodos_disponibles } });
   }));
 
   server.registerTool("obtener_transitorios", {
@@ -175,7 +196,7 @@ export function crearServidor(almacen = null) {
 
   server.registerTool("obtener_regla", {
     title: "Obtener regla de la Resolución Miscelánea Fiscal",
-    description: "Muestra lo que dice una regla de la RMF 2026 (por ejemplo 2.7.1.1, 3.17.2, 11.1.1) con su título, ubicación, fundamento y las leyes y reglas a las que remite. Úsala cuando el usuario cite una regla de la miscelánea o cuando un artículo o el fundamento de otra regla remita a ella. OJO: es el texto original publicado el 28-12-2025, sin las resoluciones de modificación de 2026; la respuesta lo advierte y debes repetirlo. Si no sabes el número, usa buscar (ley=\"RMF\") o temas.",
+    description: "Muestra lo que dice una regla de la RMF (por ejemplo 2.7.1.1, 3.17.2, 11.1.1) con su título, ubicación, fundamento y las leyes y reglas a las que remite. Úsala cuando el usuario cite una regla de la miscelánea o cuando un artículo o el fundamento de otra regla remita a ella. OJO: es el texto original publicado para ese año, sin las resoluciones de modificación posteriores; la respuesta lo advierte y debes repetirlo. Si no sabes el número, usa buscar (ley=\"RMF\") o temas.",
     inputSchema: {
       regla: z.string().describe("Número de regla, por ejemplo \"2.7.1.1\" o \"3.17.2\""),
       anio: z.number().int().optional().describe(anioDesc),
@@ -188,7 +209,7 @@ export function crearServidor(almacen = null) {
     try { f = a.obtenerRegla(regla, { anio: anio ?? null }); } catch (e) { return error(e.message); }
     if (!f) {
       const hay = a.aniosReglas().length > 0;
-      return texto(noEncontrado(`la regla ${regla} de la RMF`, hay ? "Esa regla no existe en la RMF 2026 de la base." : "Estos datos no traen las reglas de la RMF: ejecuta npx leyes-mx actualizar."),
+      return texto(noEncontrado(`la regla ${regla} de la RMF`, hay ? "Esa regla no existe en la RMF de ese año en la base. La numeración cambia de un año a otro: búscala con buscar (ley=\"RMF\")." : "Estos datos no traen las reglas de la RMF: ejecuta npx leyes-mx actualizar."),
         { structuredContent: { encontrado: false, regla: String(regla) } });
     }
     const r = respuestaRegla(f, pagina ?? 1);

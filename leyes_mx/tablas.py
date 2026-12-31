@@ -12,7 +12,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 
 def cargar(sigla, anio, raiz=None):
-    ruta = Path(raiz or RAIZ) / "tablas" / str(anio) / sigla.upper() / "tablas.json"
+    """(datos, carpeta) de las tablas de una ley en un año. Si ese año no tiene carpeta propia se usan las del año anterior más
+    reciente: una tabla transcrita sigue valiendo mientras la ley no la cambie (y si su ancla ya no está en el texto, inyectar falla)."""
+    base = Path(raiz or RAIZ) / "tablas"
+    anios = sorted((int(p.name) for p in base.glob("*") if p.name.isdigit() and int(p.name) <= int(anio)
+                    and (p / sigla.upper() / "tablas.json").exists()), reverse=True)
+    ruta = base / str(anios[0] if anios else anio) / sigla.upper() / "tablas.json"
     if not ruta.exists():
         return None, ruta.parent
     return json.loads(ruta.read_text(encoding="utf-8")), ruta.parent
@@ -97,7 +102,44 @@ def verificar_monotona(t):
     return errs
 
 
+def verificar_deduccion_por_anios(t):
+    """Por ciento deducible por años transcurridos: en cada fila los valores bajan hasta 0 y cada baja es menor o igual que la
+    anterior (curva convexa, tolerancia de redondeo); en cada columna suben al bajar el por ciento ya deducido."""
+    errs, tol = [], t.get("tolerancia", 0.021)
+    filas = [[_val(x) for x in f] for f in t["filas"]]
+    for f in filas:
+        v = f[1:]
+        if len(v) != len(t["columnas"]) - 1:
+            errs.append(f"{t['id']} fila {f[0]:g}: {len(v)} valores y {len(t['columnas']) - 1} columnas")
+            continue
+        bajas = [a - b for a, b in zip(v, v[1:])]
+        for k, (a, b) in enumerate(zip(v, v[1:])):
+            if b > a or (a == b and a != 0):
+                errs.append(f"{t['id']} fila {f[0]:g} columna {k + 2}: {b} no baja respecto a {a}")
+        for k, (a, b) in enumerate(zip(bajas, bajas[1:])):
+            if b > a + tol:
+                errs.append(f"{t['id']} fila {f[0]:g} columna {k + 3}: baja {b:.2f} y la anterior fue {a:.2f}")
+    for a, b in zip(filas, filas[1:]):
+        if b[0] >= a[0]:
+            errs.append(f"{t['id']}: la fila {b[0]:g} debería ser menor que {a[0]:g}")
+        errs += [f"{t['id']} fila {b[0]:g} columna {k + 1}: {y} es menor que en la fila {a[0]:g} ({x})"
+                 for k, (x, y) in enumerate(zip(a[1:], b[1:])) if y < x]
+    return errs
+
+
+def verificar_filas_compartidas(datos):
+    """Tablas con el mismo "grupo": las filas con igual primera celda deben ser idénticas (corroboración cruzada de la transcripción)."""
+    errs, vistas = [], {}
+    for t in (datos or {}).get("tablas", []):
+        for f in t.get("filas", []) if t.get("grupo") else []:
+            previo = vistas.setdefault((t["grupo"], f[0]), (t["id"], f))
+            if previo[1] != f:
+                errs.append(f"{t['id']} fila {f[0]}: distinta de la misma fila en {previo[0]}")
+    return errs
+
+
 _VERIFICADORES = {
+    "deduccion-por-anios": verificar_deduccion_por_anios,
     "tarifa": verificar_tarifa,
     "lineal-por-fila": verificar_lineal_por_fila,
     "matriz-pension": verificar_matriz_pension,

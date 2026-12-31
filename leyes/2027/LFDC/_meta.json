@@ -1,0 +1,21 @@
+{
+  "sigla": "LFDC",
+  "nombre_oficial": "Ley Federal de los Derechos del Contribuyente",
+  "tipo": "ley",
+  "fuente_url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDC.pdf",
+  "ultima_reforma_dof": "2005-06-23",
+  "fecha_descarga": "2026-12-31",
+  "sha256_pdf": "70f871ee9f8791063f9da9df9eab93b68efc1f2878f8024299bb5cd93b238658",
+  "articulos_extraidos": 24,
+  "ultimo_articulo_numerico": 24,
+  "vigencia_anio": 2027,
+  "estatus": "vigente",
+  "decretos_con_transitorios": 1,
+  "advertencias": [],
+  "hereda_de": 2026,
+  "vigente_desde": "2027-01-01",
+  "articulos_modificados": [],
+  "fuente": {
+    "nota": "Sin reforma respecto de 2026: revisada contra el PDF de la Cámara el 2026-12-31"
+  }
+}

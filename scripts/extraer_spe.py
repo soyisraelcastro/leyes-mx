@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Extrae el subsidio para el empleo (SPE) 2026 del DOF a decretos/2026/spe/.
+"""Extrae el subsidio para el empleo (SPE) de un año del DOF a decretos/<año>/spe/.
 
-Descarga las notas del DOF (decreto del 01-05-2024, sus reformas del 31-12-2024 y 31-12-2025, y el valor de la UMA
-de 2025 y 2026 que publica el INEGI), verifica cifras contra el texto, arma el texto consolidado y escribe.
+Descarga las notas del DOF de la edición (decreto del 01-05-2024, sus reformas y el valor de la UMA que publica el INEGI; ver
+EDICIONES en leyes_mx/spe.py), verifica cifras contra el texto, arma el texto consolidado y escribe.
 Con cualquier discrepancia sale con código 1 y no escribe nada.
 
 Uso:
-  python3 scripts/extraer_spe.py              # descarga, verifica y escribe
-  python3 scripts/extraer_spe.py --verificar  # descarga y verifica, no escribe
-  python3 scripts/extraer_spe.py --validar    # revisa lo ya escrito (sin red), como hace validar.py
+  python3 scripts/extraer_spe.py --anio 2027              # descarga, verifica y escribe
+  python3 scripts/extraer_spe.py --anio 2027 --verificar  # descarga y verifica, no escribe
+  python3 scripts/extraer_spe.py --validar                # revisa lo ya escrito (sin red), como hace validar.py
   Opciones: --destino DIR  --fecha AAAA-MM-DD
 """
 import argparse
@@ -21,6 +21,7 @@ from leyes_mx import spe  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--anio", type=int, choices=sorted(spe.EDICIONES), default=max(spe.EDICIONES), help="año de vigencia (por omisión, la edición más reciente)")
     ap.add_argument("--verificar", action="store_true")
     ap.add_argument("--validar", action="store_true")
     ap.add_argument("--destino")
@@ -34,13 +35,13 @@ def main():
             print("aviso:", w)
         print("SPE: OK" if not err else f"SPE: {len(err)} error(es)")
         return 1 if err else 0
-    err, archivos = spe.extraer(destino=a.destino, escribir=not a.verificar, hoy=a.fecha)
+    err, archivos = spe.extraer(a.anio, destino=a.destino, escribir=not a.verificar, hoy=a.fecha)
     for e in err:
         print("ERROR:", e)
     if err:
         print("No se escribió nada.")
         return 1
-    print(f"{'Verificado' if a.verificar else 'Escrito'}: {len(archivos)} archivos en {a.destino or spe.DIRECTORIO}")
+    print(f"{'Verificado' if a.verificar else 'Escrito'}: {len(archivos)} archivos en {a.destino or spe.directorio(a.anio)}")
     return 0
 
 

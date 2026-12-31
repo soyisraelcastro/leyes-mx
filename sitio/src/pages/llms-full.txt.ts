@@ -53,9 +53,9 @@ Fuente de los textos: PDF oficiales de la Cámara de Diputados del H. Congreso d
 
 ## Qué NO incluye
 
-Las reglas de la RMF 2026 con su texto original (sin las resoluciones de modificación de 2026), otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT o del IMSS ni leyes estatales. Para eso la herramienta responde "no verificado".
+Las resoluciones de modificación de la RMF (las reglas de 2026 y 2027 están en su texto original), otros anexos de la RMF (salvo el Anexo 8), jurisprudencia, criterios del SAT o del IMSS ni leyes estatales. Para eso la herramienta responde "no verificado".
 ${ref ? `
-## Reforma ${ref.anio}: proyecto, no ley vigente
+## Reforma ${ref.anio}: ${ref.esLey ? "ya es ley" : "proyecto, no ley vigente"}
 
 ${ref.resumen}
 Entrada en vigor prevista: ${ref.enVigor ?? "sin fecha"}. Estado al ${ref.actualizado}.

@@ -8,9 +8,44 @@ import * as versiones from "./versiones.js";
 
 export const AVISO_PROYECTO = "PROYECTO: este texto NO es ley vigente. Solo lo será si y cuando se publique en el DOF, " +
   "y a partir de la fecha que indique el decreto.";
-export const AVISO_RMF = "Este es el texto de la Resolución Miscelánea Fiscal para 2026 tal como se publicó en el DOF el 28-12-2025. " +
-  "NO tiene aplicadas las resoluciones de modificación de 2026 (DOF 09-07, 01-10 y 02-10-2026): la regla pudo haberse modificado o derogado después. " +
-  "Dilo al usuario y no la presentes como el texto vigente sin esa salvedad.";
+/** Known amending resolutions per RMF year that are NOT applied to the stored text (DOF dates). */
+const PENDING_RMF_AMENDMENTS = { 2026: "NO tiene aplicadas las resoluciones de modificación de 2026 (DOF 09-07, 01-10, 02-10 y 30-10-2026)" };
+
+/** Notice shown with every RMF rule: the stored text is the original publication of that year. */
+export function rmfNotice(year, publishedOn) {
+  const dof = String(publishedOn ?? "").split("-").reverse().join("-") || "sin fecha";
+  const pending = PENDING_RMF_AMENDMENTS[year] ?? `NO tiene aplicadas las resoluciones de modificación que se hayan publicado después para ${year}`;
+  return `Este es el texto de la Resolución Miscelánea Fiscal para ${year} tal como se publicó en el DOF el ${dof}. ${pending}: ` +
+    "la regla pudo haberse modificado o derogado después. Dilo al usuario y no la presentes como el texto vigente sin esa salvedad.";
+}
+
+/** Ids of indicadores/<id>.json, in display order. */
+export const INDICATORS = ["salario-minimo", "uma", "inpc"];
+
+/** Indicator id from what a person types ("salario mínimo", "UMA", "índice nacional de precios"), or null. */
+export function resolveIndicator(name) {
+  const plain = String(name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/salario|minimo|conasami/.test(plain)) return "salario-minimo";
+  if (/\buma\b|unidad de medida/.test(plain)) return "uma";
+  if (/inpc|precios|inflacion/.test(plain)) return "inpc";
+  return null;
+}
+
+/** Key of the value in force on `today` by its vigente_desde; the earliest one if none has started. */
+function keyInForce(values, today) {
+  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const keys = Object.keys(values).sort();
+  return keys.filter((k) => values[k].vigente_desde <= iso).at(-1) ?? keys[0];
+}
+
+/** Year in force among `years`: the one fixed in config.json if present, else the latest not after today's year, else the earliest. */
+export function yearInForce(years, today = new Date()) {
+  if (!years.length) return null;
+  const fixed = Number(leerConfig().anio);
+  if (fixed && years.includes(fixed)) return fixed;
+  const past = years.filter((y) => y <= today.getFullYear());
+  return past.length ? Math.max(...past) : Math.min(...years);
+}
 export const AVISO_GENERAL = "Texto informativo de la Cámara de Diputados; no sustituye al DOF. La fuente oficial prevalece.";
 
 export class SinDatos extends Error {}
@@ -92,12 +127,7 @@ export class Almacen {
 
   /** Año de vigencia más reciente con datos y no posterior al año en curso; config.json puede fijarlo. */
   anioPorDefecto(sigla = null, hoy = new Date()) {
-    const fijo = leerConfig().anio;
-    const cands = this.anios().filter((a) => !sigla || this.tieneLey(sigla, a));
-    if (!cands.length) return null;
-    if (fijo && cands.includes(Number(fijo))) return Number(fijo);
-    const pasados = cands.filter((a) => a <= hoy.getFullYear());
-    return pasados.length ? Math.max(...pasados) : Math.min(...cands);
+    return yearInForce(this.anios().filter((a) => !sigla || this.tieneLey(sigla, a)), hoy);
   }
 
   leerMeta(dirLey) {
@@ -139,7 +169,7 @@ export class Almacen {
     if (!ruta || !fs.existsSync(ruta)) return { anio: a, disponible: false, aviso: "sin seguimiento para ese año" };
     const d = JSON.parse(fs.readFileSync(ruta, "utf8"));
     d.disponible = true;
-    d.aviso = AVISO_PROYECTO;
+    if (!d.es_ley_vigente) d.aviso = AVISO_PROYECTO;
     return d;
   }
 
@@ -152,7 +182,7 @@ export class Almacen {
 
   listarTarifas(anio = null) {
     const anios = this.aniosAnexo();
-    const a = anio ?? (anios.length ? Math.max(...anios) : null);
+    const a = anio ?? yearInForce(anios);
     if (a === null || !anios.includes(Number(a))) return [];
     const dir = path.join(this.raiz, "rmf", String(a), "anexo-8");
     let orden = [];
@@ -190,16 +220,16 @@ export class Almacen {
     return fs.readdirSync(base).filter((n) => /^\d+$/.test(n) && fs.existsSync(path.join(base, n, "spe", "_meta.json"))).map(Number).sort((a, b) => a - b);
   }
 
-  /** Ficha del subsidio para el empleo del año (por omisión el más reciente): parámetros, UMA, cálculo derivado, documentos y, con
+  /** Ficha del subsidio para el empleo del año (por omisión el vigente hoy): parámetros, UMA, cálculo derivado, documentos y, con
    *  `documento` (id como "vigente-2026" o "modificacion-2025-12-31"), el texto de ese archivo. null si no hay datos o el documento no existe. */
   obtenerSubsidioEmpleo({ anio = null, documento = null } = {}) {
     const anios = this.aniosSubsidio();
-    const a = anio ?? (anios.length ? Math.max(...anios) : null);
+    const a = anio ?? yearInForce(anios);
     if (a === null || !anios.includes(Number(a))) return null;
     const dir = path.join(this.raiz, "decretos", String(a), "spe");
     const meta = JSON.parse(fs.readFileSync(path.join(dir, "_meta.json"), "utf8"));
     const res = { anio: Number(a), documento: meta.documento, estatus: meta.estatus, fecha_descarga: meta.fecha_descarga, fundamento: meta.fundamento,
-      parametros: meta.parametros_2026, uma: meta.uma, calculo_derivado: meta.calculo_derivado, no_verificado: meta.no_verificado ?? [],
+      parametros: meta[`parametros_${a}`], uma: meta.uma, calculo_derivado: { aviso: meta.calculo_derivado.aviso, enero: meta.calculo_derivado[`enero_${a}`], febrero_a_diciembre: meta.calculo_derivado[`febrero_a_diciembre_${a}`] }, no_verificado: meta.no_verificado ?? [],
       documentos: meta.documentos.map((d) => ({ id: d.id, tipo: d.tipo, publicado_dof: d.publicado_dof ?? null, fuente_url: d.fuente_url ?? null, estatus: d.estatus })),
       aviso: meta.aviso, ruta: `decretos/${a}/spe` };
     if (documento) {
@@ -209,6 +239,38 @@ export class Almacen {
       res.texto_documento = { id, titulo: fm.titulo, publicado_dof: fm.publicado_dof ?? null, fuente_url: fm.fuente_url ?? null, estatus: fm.estatus, aviso: fm.aviso ?? null, texto: strip(cuerpo) };
     }
     return res;
+  }
+
+  // ---- Indicators (INPC, UMA, minimum wages): indicadores/<id>.json, one series per file
+  /** Raw indicator file, or null if this data package does not carry it. */
+  readIndicator(id) {
+    const file = path.join(this.raiz, "indicadores", `${id}.json`);
+    return INDICATORS.includes(id) && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+  }
+
+  /** Every indicator with its value in force on `today`: [{id, nombre, periodo, valor}]. */
+  listIndicators(today = new Date()) {
+    return INDICATORS.map((id) => this.readIndicator(id)).filter(Boolean).map((d) => {
+      const period = d.id === "inpc" ? d.ultimo_mes : keyInForce(d.valores, today);
+      return { id: d.id, nombre: d.nombre, publica: d.publica, periodo: period, valor: d.valores[period] };
+    });
+  }
+
+  /** One indicator. INPC: a month (anio + mes), a whole year (anio) or the last 13 months. UMA and minimum wages: the value of `anio`,
+   *  or the one in force today by its own dates (the UMA changes on February 1). `encontrado` is false when that period is not stored. */
+  getIndicator(name, { anio = null, mes = null, today = new Date() } = {}) {
+    const id = resolveIndicator(name);
+    const data = id && this.readIndicator(id);
+    if (!data) return null;
+    const { valores, ...info } = data;
+    const keys = Object.keys(valores).sort();
+    let selected;
+    if (id === "inpc") {
+      if (anio && mes) selected = keys.filter((k) => k === `${anio}-${String(mes).padStart(2, "0")}`);
+      else if (anio) selected = keys.filter((k) => k.startsWith(`${anio}-`));
+      else selected = mes ? [] : keys.slice(-13);
+    } else selected = anio ? keys.filter((k) => k === String(anio)) : [keyInForce(valores, today)];
+    return { ...info, periodos_disponibles: [keys[0], keys.at(-1)], encontrado: selected.length > 0, valores: Object.fromEntries(selected.map((k) => [k, valores[k]])) };
   }
 
   // ---- Reglas de la RMF: rmf/<anio>/<carpeta>/reglas/regla-<id>.md (una resolución por carpeta, con _meta.json)
@@ -259,7 +321,7 @@ export class Almacen {
     const id = this.normalizarRegla(regla);
     if (!id) throw new Error(`regla no reconocida: ${JSON.stringify(regla)} (se espera un número como 2.7.1.1)`);
     const anios = this.aniosReglas();
-    const a = anio ?? (anios.length ? Math.max(...anios) : null);
+    const a = anio ?? yearInForce(anios);
     if (a === null) return null;
     const r = this.resoluciones(a).find((x) => x.sigla.toUpperCase() === String(sigla).toUpperCase());
     if (!r) return null;
@@ -287,7 +349,7 @@ export class Almacen {
   /** {anio, temas:[{id, nombre, descripcion, documentos}], documentos, cobertura} o null si estos datos no traen temas. */
   temas(anio = null) {
     const anios = this.aniosTemas();
-    const a = anio ?? (anios.length ? Math.max(...anios) : null);
+    const a = anio ?? yearInForce(anios);
     if (a === null || !anios.includes(Number(a))) return null;
     this._temas ||= {};
     if (!this._temas[a]) {

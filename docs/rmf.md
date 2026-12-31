@@ -5,7 +5,7 @@ Código en `leyes_mx/rmf.py` (extracción) y `leyes_mx/rmf_validar.py` (validaci
 ## Alcance
 
 - Solo el texto **publicado en el DOF** y alojado por el SAT en su página de normatividad (RMF y resoluciones de modificación). No se usan versiones anticipadas ni compiladas.
-- Hoy: la RMF para 2026 (DOF 28-12-2025). Faltan, y se agregan una por una, la 1a (09-07-2026), la 2a (01-10-2026) y la 3a (02-10-2026) resoluciones de modificación. **Mientras no estén aplicadas, una regla modificada o derogada sigue con su texto original.**
+- Hoy: la RMF para 2026 (DOF 28-12-2025, 1,208 reglas) y la RMF para 2027 (DOF 29-12-2026, 1,216 reglas, sin modificaciones publicadas al 2026-12-31). De la de 2026 faltan, y se agregan una por una, la 1a (09-07-2026), la 2a (01-10-2026), la 3a (02-10-2026) y la 4a (30-10-2026) resoluciones de modificación. **Mientras no estén aplicadas, una regla modificada o derogada sigue con su texto original.**
 - Los anexos no están (salvo el Anexo 8, ver [anexo-8.md](anexo-8.md)).
 
 ## Salida
@@ -35,7 +35,13 @@ La RMF no se corta por "Artículo N.". Distingue cada parte por **tipografía**,
 
 `scripts/validar.py` (y el CI) revisa: nombres vs front matter, sin reglas repetidas ni huecos de numeración dentro de cada capítulo, título y texto no vacíos, sha256 consistente, y que **cada artículo citado en el fundamento exista** en `leyes/` (para las leyes que ya están en la base). Con `--pdf` y el PDF en `fuentes/2026/RMF.pdf`, cuenta las reglas con una ruta distinta (`pdftotext -layout`, sin tipografía) y exige el mismo número.
 
-Medidas al construirla (2026-11-05): 1,208 reglas sin huecos ni repetidas; cruce independiente 1,208 = 1,208; 2,852 referencias a artículos de las leyes que ya están en la base y ninguna apunta a un artículo inexistente; comparando palabra por palabra el texto del PDF contra lo escrito, falta solo una palabra que el PDF parte en dos fragmentos ("denomina" + "da") y que aquí queda unida.
+Cada resolución es una entrada de `rmf` en `fuentes.json` con su `anio`; `python3 scripts/extraer_rmf.py --anio 2027` extrae solo la de ese año.
+
+La numeración no es estable entre años: 45 números de 2027 no existían en 2026 y 37 de 2026 ya no existen (los capítulos 3.6, 3.8 y 3.9 se recorrieron), y un mismo número puede tratar de otra cosa.
+
+Límite conocido: las fórmulas que el PDF publica como imagen no se extraen (en 2027, la de la página 391). `python3 scripts/detectar_imagenes.py --anio 2027` las lista.
+
+Medidas de la de 2026 (2026-11-05): 1,208 reglas sin huecos ni repetidas; cruce independiente 1,208 = 1,208; 2,852 referencias a artículos de las leyes que ya están en la base y ninguna apunta a un artículo inexistente; comparando palabra por palabra el texto del PDF contra lo escrito, falta solo una palabra que el PDF parte en dos fragmentos ("denomina" + "da") y que aquí queda unida.
 
 ## Casos que se vieron y por qué el extractor es como es
 

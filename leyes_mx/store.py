@@ -241,7 +241,7 @@ def construir_indice(raiz=None, forzar=False):
                 agregar(p, v)
     base = raiz / "proyectos"
     if base.is_dir():
-        for p in sorted(base.rglob("art-*.md")):
+        for p in sorted(base.glob("*/*/art-*.md")):  # proyectos/<año>/historico/ (ya publicados) no se indexa
             agregar(p)
     con.execute("insert into meta values ('firma', ?)", (firma,))
     con.commit()

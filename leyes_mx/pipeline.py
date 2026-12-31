@@ -26,6 +26,13 @@ def config_ley(sigla, cfg=None):
     raise KeyError(f"ley no configurada: {sigla}")
 
 
+def ley_en_anio(ley, anio):
+    """La ficha de fuentes.json tal como aplica a un año: lo de "por_anio"[año] sobrescribe lo general (p. ej. la LIF, que cada
+    año es otro PDF con otro nombre). Sin entrada para ese año, la ficha queda igual."""
+    propios = ley.get("por_anio", {}).get(str(anio), {})
+    return {**{k: v for k, v in ley.items() if k != "por_anio"}, **propios}
+
+
 def sha256_archivo(ruta):
     h = hashlib.sha256()
     with open(ruta, "rb") as f:

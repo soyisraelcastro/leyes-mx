@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from leyes_mx import anexos, anexos_validar  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
-PDF = RAIZ / "fuentes" / "2026" / anexos.NOMBRE_PDF
+PDF = RAIZ / "fuentes" / "2026" / anexos.nombre_pdf(2026)
 
 # Cifras clave copiadas del PDF del DOF 2025-12-28 (Anexo 8, apartados B.V y C.II).
 MENSUAL_2026 = [
@@ -29,19 +29,30 @@ ANUAL_2026 = [
 
 class TestAnexo8(unittest.TestCase):
     def test_cifras_clave(self):
-        m = anexos.obtener_anexo(8, "B-V")
+        m = anexos.obtener_anexo(8, "B-V", 2026)
         self.assertEqual(m["filas"], MENSUAL_2026)
         self.assertEqual(m["publicado_dof"], "2025-12-28")
         self.assertEqual(m["vigencia_anio"], 2026)
-        a = anexos.obtener_anexo(8, "C.II")
+        a = anexos.obtener_anexo(8, "C.II", 2026)
         self.assertEqual(a["filas"], ANUAL_2026)
 
     def test_31_tarifas_verificadas(self):
-        tarifas = anexos.listar_anexo(8)
+        tarifas = anexos.listar_anexo(8, 2026)
         self.assertEqual(len(tarifas), 31)
         for t in tarifas:
-            f = anexos.obtener_anexo(8, t["id"])["filas"]
+            f = anexos.obtener_anexo(8, t["id"], 2026)["filas"]
             self.assertEqual(anexos.verificar_tarifa(t["id"], f), [], t["id"])
+
+    def test_2027_edition(self):
+        rates = anexos.listar_anexo(8, 2027)
+        self.assertEqual(len(rates), 31)
+        for t in rates:
+            row = anexos.obtener_anexo(8, t["id"], 2027)
+            self.assertEqual(anexos.verificar_tarifa(t["id"], row["filas"]), [], t["id"])
+            self.assertEqual((row["vigencia_anio"], row["publicado_dof"]), (2027, "2026-12-29"))
+        # as printed in the DOF of 2026-12-29: monthly and annual rates did not change
+        self.assertEqual(anexos.obtener_anexo(8, "B-V", 2027)["filas"], MENSUAL_2026)
+        self.assertEqual(anexos.obtener_anexo(8, "C.II", 2027)["filas"], ANUAL_2026)
 
     def test_error_de_parseo_rompe_la_verificacion(self):
         base = [list(f) for f in MENSUAL_2026]
@@ -83,11 +94,11 @@ class TestAnexo8(unittest.TestCase):
 
     @unittest.skipUnless(PDF.exists(), "sin el PDF local en fuentes/2026/ (ignorado por git)")
     def test_reextraccion_igual_a_lo_escrito(self):
-        datos = anexos.extraer_pdf(PDF)
+        datos = anexos.extraer_pdf(PDF, 2026)
         self.assertEqual(len(datos["tablas"]), 31)
         self.assertEqual(anexos.contar_crudo(datos["lineas_cuerpo"], datos["tablas"]), [11] * 31)
         for t in datos["tablas"]:
-            self.assertEqual(anexos.obtener_anexo(8, t["id"])["filas"], t["filas"], t["id"])
+            self.assertEqual(anexos.obtener_anexo(8, t["id"], 2026)["filas"], t["filas"], t["id"])
 
 
 if __name__ == "__main__":

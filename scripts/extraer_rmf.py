@@ -2,8 +2,8 @@
 """Descarga (si hace falta) y extrae las resoluciones de la RMF configuradas en fuentes.json ("rmf") a rmf/<anio>/<carpeta>/.
 
 Uso:
-  python3 scripts/extraer_rmf.py                 # todas las resoluciones configuradas
-  python3 scripts/extraer_rmf.py RMF --anio 2026
+  python3 scripts/extraer_rmf.py                 # todas las resoluciones configuradas, cada una en su año
+  python3 scripts/extraer_rmf.py RMF --anio 2027
   python3 scripts/extraer_rmf.py --sin-descargar # usa los PDF ya presentes en fuentes/<anio>/
 """
 import argparse
@@ -22,12 +22,12 @@ def main():
     ap.add_argument("--sin-descargar", action="store_true")
     a = ap.parse_args()
     cfg = P.cargar_config()
-    anio = a.anio or cfg["anio_vigencia_actual"]
     todas = cfg.get("rmf", [])
-    sel = [r for r in todas if not a.siglas or r["sigla"].upper() in [s.upper() for s in a.siglas]]
+    sel = [r for r in todas if (not a.siglas or r["sigla"].upper() in [s.upper() for s in a.siglas]) and (not a.anio or r["anio"] == a.anio)]
     if not sel:
-        sys.exit("ninguna resolución configurada con esa sigla (ver 'rmf' en fuentes.json)")
+        sys.exit("ninguna resolución configurada con esa sigla y año (ver 'rmf' en fuentes.json)")
     for r in sel:
+        anio = r["anio"]
         pdf = P.RAIZ / "fuentes" / str(anio) / r["archivo"]
         if not a.sin_descargar or not pdf.exists():
             print(f"descargando {r['url']}")

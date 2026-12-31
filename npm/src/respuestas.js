@@ -1,5 +1,5 @@
 // Redacción de las respuestas pensadas para un modelo de lenguaje y paginado de textos grandes.
-import { AVISO_GENERAL, AVISO_PROYECTO, AVISO_RMF } from "./almacen.js";
+import { AVISO_GENERAL, AVISO_PROYECTO, rmfNotice } from "./almacen.js";
 
 /** Qué hacer cuando algo no está en la base. Va dentro del RESULTADO de las herramientas para que funcione en cualquier cliente. */
 export const PERMISO_INTERNET = "Pregunta al usuario si desea que lo busques en internet; no busques sin su permiso. Si lo autoriza, usa solo fuentes oficiales " +
@@ -97,7 +97,7 @@ export function lineasReglas(reglas) {
     l.push(`${i + 1}. ${r.ley} regla ${r.regla} | ${r.titulo ?? ""} | vigencia ${r.anio_vigencia} | DOF ${r.publicacion_dof ?? "sin dato"}${r.estatus === "derogado" ? " [derogada]" : ""}${r.relacionado_por_glosario ? " [glosario]" : ""}`);
     l.push(`   ${r.fragmento}`);
   });
-  l.push(`AVISO: ${AVISO_RMF}`);
+  l.push(`AVISO: ${rmfNotice(reglas[0].anio_vigencia, reglas[0].publicacion_dof)}`);
   return l;
 }
 
@@ -133,7 +133,7 @@ export function respuestaEstado(e, leyes, version) {
   const l = [];
   if (!e.disponible) l.push(`Sin seguimiento de reforma para el año ${e.anio ?? "solicitado"}.`);
   else {
-    l.push(`ESTADO DE LA REFORMA ${e.anio} (actualizado ${e.actualizado})`, `es_ley_vigente: ${e.es_ley_vigente}`, "", AVISO_PROYECTO, "", e.resumen || "");
+    l.push(`ESTADO DE LA REFORMA ${e.anio} (actualizado ${e.actualizado})`, `es_ley_vigente: ${e.es_ley_vigente}`, "", ...(e.aviso ? [e.aviso, ""] : []), e.resumen || "");
     if (e.entrada_en_vigor_prevista) l.push("", `Entrada en vigor prevista: ${e.entrada_en_vigor_prevista}`);
     if (e.hitos?.length) {
       l.push("", "Línea de tiempo (nivel: oficial, prensa o pendiente; confirmado sí/no):");
@@ -163,15 +163,17 @@ export function respuestaTarifas(lista) {
     "", "Para una tarifa concreta usa obtener_tarifa con el id exacto (o el apartado cuando es único, p. ej. B-V mensual, C-II anual)."].join("\n");
 }
 
-const pesos = (x) => `$${Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pesos = (x) => x == null ? "pendiente" : `$${Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Subsidio para el empleo: parámetros del decreto, UMA que publica el INEGI y, si se pidió, el texto de un documento. */
 export function respuestaSubsidio(f) {
   const p = f.parametros, u = f.uma, d = f.calculo_derivado;
+  const amendment = f.documentos.filter((x) => x.tipo === "modificacion").map((x) => x.publicado_dof).sort().at(-1);
+  const amountLine = (r) => r.subsidio_mensual_maximo == null ? `PENDIENTE. ${r.pendiente}` : `UMA mensual ${pesos(r.uma_mensual)} x ${r.porcentaje}% = ${pesos(r.subsidio_mensual_maximo)}`;
   const l = [
     `Subsidio para el empleo ${f.anio} | ${f.documento} | estatus: ${f.estatus} | datos descargados ${f.fecha_descarga}`,
     `Fundamento: ${f.fundamento}`, "",
-    `Parámetros del decreto vigentes desde ${p.vigencia_desde} (verificados contra el texto publicado en el DOF; reforma del 31-12-2025, Artículo Segundo):`,
+    `Parámetros del decreto vigentes desde ${p.vigencia_desde} (verificados contra el texto publicado en el DOF; reforma del ${String(amendment ?? "").split("-").reverse().join("-")}, Artículo Segundo):`,
     `- Tope de ingresos mensuales: ${pesos(p.limite_ingresos_mensuales)} (sin contar primas de antigüedad, retiro, indemnizaciones ni otros pagos por separación).`,
     `- Subsidio mensual máximo: valor mensual de la UMA x ${p.porcentaje_uma_febrero_a_diciembre}%. En enero de ${f.anio}, x ${p.porcentaje_uma_enero}% (transitorio segundo; la UMA ${f.anio} entra en vigor el 1 de febrero).`,
     `- Pagos por periodos menores a un mes: (UMA mensual x porcentaje) / ${p.divisor_periodos_menores_a_un_mes} x días del periodo, sin exceder el máximo mensual. Pago único de varios meses: (UMA mensual x porcentaje) x número de meses.`,
@@ -179,8 +181,8 @@ export function respuestaSubsidio(f) {
     "UMA que publica el INEGI en el DOF (el valor mensual lo usa el decreto):",
     ...Object.entries(u).map(([a, x]) => `- UMA ${a}: diario ${pesos(x.diario)}, mensual ${pesos(x.mensual)}, anual ${pesos(x.anual)}; vigente desde ${x.vigente_desde}. Fuente: ${x.fuente_url}`), "",
     `${d.aviso}`,
-    `- Enero ${f.anio}: UMA mensual ${pesos(d.enero_2026.uma_mensual)} x ${d.enero_2026.porcentaje}% = ${pesos(d.enero_2026.subsidio_mensual_maximo)}`,
-    `- Febrero a diciembre ${f.anio}: UMA mensual ${pesos(d.febrero_a_diciembre_2026.uma_mensual)} x ${d.febrero_a_diciembre_2026.porcentaje}% = ${pesos(d.febrero_a_diciembre_2026.subsidio_mensual_maximo)}`, "",
+    `- Enero ${f.anio}: ${amountLine(d.enero)}`,
+    `- Febrero a diciembre ${f.anio}: ${amountLine(d.febrero_a_diciembre)}`, "",
     ...f.no_verificado.map((x) => `NO VERIFICADO: ${x}`), "",
     "Documentos (texto íntegro con obtener_subsidio_empleo(documento=\"<id>\")):",
     ...f.documentos.map((x) => `- ${x.id} | ${x.tipo}${x.publicado_dof ? ` | DOF ${x.publicado_dof}` : ""} | ${x.estatus}`), "", f.aviso,
@@ -195,12 +197,46 @@ export function respuestaSubsidio(f) {
   return l.join("\n");
 }
 
+const indicatorValue = (id, v) => id === "inpc" ? v
+  : id === "uma" ? `diario ${pesos(v.diario)}, mensual ${pesos(v.mensual)}, anual ${pesos(v.anual)} (vigente del ${v.vigente_desde} al ${v.vigente_hasta})`
+  : `general ${pesos(v.general.diario)} diarios (${pesos(v.general.mensual)} al mes); Zona Libre de la Frontera Norte ${pesos(v.frontera_norte.diario)} diarios (${pesos(v.frontera_norte.mensual)} al mes); vigente del ${v.vigente_desde} al ${v.vigente_hasta}`;
+
+/** List of indicators with the value in force. */
+export function indicatorListAnswer(list) {
+  return ["Indicadores de la base y su valor vigente hoy (el INPC, el último mes que trae la base):", "",
+    ...list.map((x) => `- ${x.id} | ${x.nombre} | ${x.periodo}: ${indicatorValue(x.id, x.valor)} | publica: ${x.publica}`), "",
+    "Detalle con obtener_indicador(indicador=\"<id>\", anio?, mes?). La UMA cambia el 1 de febrero, no el 1 de enero."].join("\n");
+}
+
+/** One indicator: values, legal basis, source and what is missing. */
+export function indicatorAnswer(d) {
+  const l = [`${d.nombre} | publica: ${d.publica} | datos descargados ${d.fecha_descarga}`];
+  if (d.base) l.push(`Base: ${d.base}`);
+  if (d.fundamento) l.push(`Fundamento: ${d.fundamento}`);
+  l.push("");
+  for (const [k, v] of Object.entries(d.valores)) {
+    l.push(`${k}: ${indicatorValue(d.id, v)}`);
+    if (d.id === "inpc") continue;
+    l.push(`Publicado en el DOF ${v.publicado_dof}. Fuente: ${v.fuente_url}`);
+    if (d.id === "salario-minimo") {
+      l.push("", `Municipios de la Zona Libre de la Frontera Norte: ${v.frontera_norte.municipios}.`, "",
+        "Salarios mínimos profesionales (pesos diarios):", "", "| No. | Oficio | General | Frontera norte |", "|---|---|---|---|",
+        ...v.profesionales.map((p) => `| ${p.numero} | ${p.oficio} | ${pesos(p.general)} | ${pesos(p.frontera_norte)} |`));
+    }
+  }
+  if (d.id === "inpc") l.push("", ...d.fuentes.map((f) => `Fuente ${f.desde} a ${f.hasta}: ${f.fuente}. ${f.url}`),
+    `El último mes en la base es ${d.ultimo_mes}. El INEGI publica cada mes en los primeros diez días del siguiente: si ya salió uno posterior, ejecuta npx leyes-mx actualizar o coteja en el DOF.`,
+    "Factor de actualización (CFF art. 17-A): INPC del mes anterior al más reciente del periodo entre el INPC del mes anterior al más antiguo. Lee el artículo antes de aplicarlo.");
+  l.push("", d.nota, d.aviso);
+  return l.join("\n");
+}
+
 export function respuestaRegla(f, pagina = 1) {
   const cab = [`${f.nombre_ley || f.ley} (${f.ley}), regla ${f.regla}`, `Título de la regla: ${f.titulo}`,
     `Cita: ${f.ley} regla ${f.regla}, vigencia ${f.anio_vigencia}, publicada en el DOF ${f.publicacion_dof}`,
     `Ubicación: ${f.ubicacion}`, `Estatus: ${f.estatus}`, `Fuente: ${f.fuente_url} (descargado ${f.fecha_descarga}; página ${f.pagina_pdf} del PDF)`];
   if (f.estatus === "derogado") cab.push("AVISO: esta regla está derogada; no aplica salvo disposición transitoria.");
-  cab.push(f.modificaciones_aplicadas?.length ? `Modificaciones aplicadas: ${f.modificaciones_aplicadas.join("; ")}.` : `AVISO: ${AVISO_RMF}`);
+  cab.push(f.modificaciones_aplicadas?.length ? `Modificaciones aplicadas: ${f.modificaciones_aplicadas.join("; ")}.` : `AVISO: ${rmfNotice(f.anio_vigencia, f.publicacion_dof)}`);
   const cola = [];
   if (f.fundamento) cola.push(`Fundamento (tal como lo imprime la RMF): ${f.fundamento}`);
   const refs = Object.entries(f.referencias_leyes || {}).map(([l, a]) => `${l} ${a.join(", ")}`);

@@ -8,10 +8,12 @@ tablas/<anio>/<LEY>/tablas.json. Sale con código 1 si queda alguna sin cubrir.
 Uso: python3 scripts/detectar_imagenes.py [--anio 2026]
 """
 import argparse
-import json
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from leyes_mx import tablas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -37,9 +39,9 @@ def main():
     for pdf in sorted((RAIZ / "fuentes" / str(a.anio)).glob("*.pdf")):
         sigla = pdf.stem
         cub = set()
-        j = RAIZ / "tablas" / str(a.anio) / sigla / "tablas.json"
-        if j.exists():
-            cub = {t["pagina_pdf"] for t in json.loads(j.read_text(encoding="utf-8"))["tablas"]}
+        datos, _ = tablas.cargar(sigla, a.anio)
+        if datos:
+            cub = {t["pagina_pdf"] for t in datos["tablas"] + datos.get("formulas", [])}
         for pag, tam in paginas_con_imagenes(pdf).items():
             estado = "cubierta" if pag in cub else "SIN CUBRIR"
             sin_cubrir += pag not in cub

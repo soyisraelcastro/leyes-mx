@@ -12,10 +12,22 @@ function leer(rel) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
 
+/** Year in force on the build date: the latest not after today (the next year's data can be in the repo before January 1). */
+function yearInForce(years) {
+  const list = years.map(Number), past = list.filter((y) => y <= new Date().getFullYear());
+  return past.length ? Math.max(...past) : Math.min(...list);
+}
+
+/** Every year with law text in the repo. */
+export function availableYears() {
+  return versiones.anios(RAIZ);
+}
+
+/** Ordenamientos en el año vigente el día del build (los demás años están en el repo y en la base, pero no se suman aquí). */
 export function leyes() {
   const fuentes = leer("fuentes.json").leyes;
   const res = [];
-  for (const anio of versiones.anios(RAIZ)) {
+  for (const anio of [yearInForce(versiones.anios(RAIZ))]) {
     for (const sigla of versiones.siglas(RAIZ, anio)) {
       const meta = versiones.capa(RAIZ, sigla, anio).meta;
       const f = fuentes.find((x) => x.sigla === meta.sigla);
@@ -43,15 +55,17 @@ export function anexo8() {
   if (!fs.existsSync(base)) return null;
   const anios = fs.readdirSync(base).filter((n) => /^\d+$/.test(n) && fs.existsSync(path.join(base, n, "anexo-8"))).sort();
   if (!anios.length) return null;
-  const anio = anios[anios.length - 1];
+  const anio = String(yearInForce(anios));
   const tarifas = fs.readdirSync(path.join(base, anio, "anexo-8")).filter((n) => n.endsWith(".md") && !n.startsWith("_")).length;
-  return { anio, tarifas };
+  const dof = leer(path.join("rmf", anio, "anexo-8", "_meta.json")).publicado_dof;
+  return { anio, tarifas, dof };
 }
 
 // Primeras filas de una tarifa del Anexo 8 (para la demo de la portada), leídas del .md tal cual.
 export function tarifa(id, n = 4) {
   const base = path.join(RAIZ, "rmf");
-  const anio = fs.readdirSync(base).filter((x) => /^\d+$/.test(x)).sort().pop();
+  const anios = fs.readdirSync(base).filter((x) => /^\d+$/.test(x));
+  const anio = String(yearInForce(anios));
   const dir = path.join(base, anio, "anexo-8");
   const arch = fs.readdirSync(dir).find((f) => f.startsWith(id) && f.endsWith(".md"));
   if (!arch) return null;
@@ -68,8 +82,21 @@ export function subsidioEmpleo() {
   if (!fs.existsSync(base)) return null;
   const anios = fs.readdirSync(base).filter((n) => /^\d+$/.test(n) && fs.existsSync(path.join(base, n, "spe", "_meta.json"))).sort();
   if (!anios.length) return null;
-  const anio = anios[anios.length - 1];
+  const anio = String(yearInForce(anios));
   const m = JSON.parse(fs.readFileSync(path.join(base, anio, "spe", "_meta.json"), "utf8"));
-  return { anio, parametros: m.parametros_2026, uma: m.uma, derivado: m.calculo_derivado, noVerificado: m.no_verificado || [],
+  return { anio, parametros: m[`parametros_${anio}`], uma: m.uma, january: m.calculo_derivado[`enero_${anio}`], restOfYear: m.calculo_derivado[`febrero_a_diciembre_${anio}`], derivedNotice: m.calculo_derivado.aviso, noVerificado: m.no_verificado || [],
     documentos: (m.documentos || []).filter((d) => d.tipo === "decreto" || d.tipo === "modificacion").map((d) => ({ id: d.id, dof: d.publicado_dof, url: d.fuente_url, estatus: d.estatus })) };
+}
+
+// Indicators in force on the build date, read from indicadores/*.json.
+export function indicators(today = new Date()) {
+  const read = (id) => JSON.parse(fs.readFileSync(path.join(RAIZ, "indicadores", `${id}.json`), "utf8"));
+  const iso = today.toISOString().slice(0, 10);
+  const inForce = (values) => {
+    const years = Object.keys(values).sort();
+    const year = years.filter((y) => values[y].vigente_desde <= iso).pop() ?? years[0];
+    return { year, ...values[year] };
+  };
+  const inpc = read("inpc");
+  return { wage: inForce(read("salario-minimo").valores), uma: inForce(read("uma").valores), inpc: { last: inpc.ultimo_mes, base: inpc.base, sources: inpc.fuentes, months: Object.entries(inpc.valores).slice(-13).reverse() } };
 }

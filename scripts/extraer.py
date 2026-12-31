@@ -23,7 +23,7 @@ def main():
     cfg = P.cargar_config()
     anio = a.anio or cfg["anio_vigencia_actual"]
     leyes = [P.config_ley(s, cfg) for s in a.siglas] if a.siglas else cfg["leyes"]
-    for ley in leyes:
+    for ley in (P.ley_en_anio(x, anio) for x in leyes):
         if ley.get("consolidacion"):  # sin texto compilado de la Cámara: se arma desde el DOF (docs/pipeline.md)
             c = P.texto_consolidado(ley, anio, descargar_fuentes=not a.sin_descargar)
             for linea in c[3]:

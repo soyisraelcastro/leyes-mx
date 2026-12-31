@@ -252,11 +252,14 @@ def generar(ley, pdf, anio, raiz=None, **kw):
     La extracción usa tablas/<anio>/ del repo. Una ley con "anual": true en fuentes.json se escribe completa, sin heredar."""
     from . import pipeline
     raiz = Path(raiz or pipeline.RAIZ)
+    ley = pipeline.ley_en_anio(ley, anio)
     kw.setdefault("completa", bool(ley.get("anual")))
     if kw["completa"] and kw.get("hereda_de") is not None:
         raise ValueError(f"{ley['sigla']}: ley anual o completa: no se puede pedir hereda_de")
     with tempfile.TemporaryDirectory(prefix="leyes-mx-capa-") as tmp:
-        pipeline.construir(ley, pdf, anio, destino_raiz=tmp, fecha_descarga=kw.pop("fecha_descarga", None))
+        # un ordenamiento sin texto compilado de la Cámara (pdf None) se vuelve a consolidar desde el DOF
+        consolidado = pipeline.texto_consolidado(ley, anio) if ley.get("consolidacion") else None
+        pipeline.construir(ley, pdf, anio, destino_raiz=tmp, fecha_descarga=kw.pop("fecha_descarga", None), consolidado=consolidado)
         completo = Path(tmp) / str(anio) / ley["sigla"].upper()
         rep = _validador(pipeline.RAIZ).validar_ley(completo, int(anio), ley.get("ultimo_articulo_esperado"), False)
         if rep["errores"]:
